@@ -1,6 +1,6 @@
 # WOMS – Quản lý hoạt động bảo hành của trung tâm hỗ trợ kỹ thuật
 
-BTL Công nghệ phần mềm. Phiên bản tích hợp **0.3.0** (25/11/2026), gộp sản phẩm của các thành viên thành một hệ thống chạy được end-to-end:
+BTL Công nghệ phần mềm. Phiên bản tích hợp **0.3.0** (cập nhật 30/11/2026), gộp sản phẩm của các thành viên thành một hệ thống chạy được end-to-end:
 
 | Thành phần | Công nghệ | Nguồn |
 | --- | --- | --- |
@@ -10,6 +10,9 @@ BTL Công nghệ phần mềm. Phiên bản tích hợp **0.3.0** (25/11/2026), 
 | `packages/domain` – quy tắc nghiệp vụ dùng chung | TypeScript thuần | tách từ mock service của Thực, theo tài liệu hợp nhất 12/11 |
 | `e2e` – kiểm thử đầu-cuối | Playwright | kịch bản theo bộ 58 TC của Hoài (TV9) |
 | `docs/` | tài liệu nghiệp vụ, SRS, UML, ERD, QA | Tuấn, Hợp, Khánh, Nam, Đạt, Hoài, Khải |
+| `reference/` | bản gốc của từng thành viên, chỉ để đối chiếu, không chạy | Đạt, Nam, Tường Anh |
+
+**Muốn kiểm tra hoặc review code: bắt đầu từ [docs/REVIEW.md](docs/REVIEW.md)** (bước quy trình nào nằm ở file nào, ai review, review thế nào).
 
 Nguồn sự thật nghiệp vụ: `docs/nghiep-vu/WOMS_Ban_Cuoi_Hop_Nhat_Day_Du.docx` (21 trạng thái bảng 6.2, bảng quyết định D1–D10, PARAM-01..18).
 
@@ -58,16 +61,16 @@ Tài khoản mẫu (mật khẩu chung `Woms@2026`, chỉ là dữ liệu thử)
 
 ## Kiểm thử
 
-| Lệnh | Tầng | Số test (25/11) |
+| Lệnh | Tầng | Số test (30/11) |
 | --- | --- | ---: |
-| `npm run test -w @woms/domain` | Unit quy tắc nghiệp vụ, SLA, phân quyền, dữ liệu công khai | 67 |
-| `npm run test -w @woms/portal` | Unit bản mẫu TV7 | 29 |
-| `npm run test -w @woms/staff-web` | Component test trên trình duyệt (Vitest browser) | 44 |
-| `npm run test:api` | Tích hợp API + PostgreSQL thật (RBAC, đồng thời, outbox, portal) | 37 |
-| `npm run test:e2e` | E2E Playwright: giao diện nhân viên + cổng khách hàng (máy tính, điện thoại) | 27 |
+| `npm run test -w @woms/domain` | Unit quy tắc nghiệp vụ, SLA, phân quyền, dữ liệu công khai | 100 |
+| `npm run test -w @woms/portal` | Unit cổng khách hàng (gọi API, định dạng) | 7 |
+| `npm run test -w @woms/staff-web` | Component khung giao diện (có sẵn từ template shadcn-admin) | 44 |
+| `npm run test:api` | Tích hợp API + PostgreSQL thật (RBAC, đồng thời, outbox, portal, quy tắc D1–D10) | 47 |
+| `npm run test:e2e` | E2E Playwright: giao diện nhân viên + cổng khách hàng (máy tính, điện thoại) | 30 |
 | `npm run report` | Báo cáo + ma trận truy vết 58 TC → `reports/test-report.html`, `.md`, `.xlsx` | |
 
-Kết quả lần chạy đầy đủ gần nhất: **204/204 test đạt; 53/58 test case QA có test tự động và đều đạt**. Chi tiết, quy ước gắn mã TC, và 5 TC còn kiểm thủ công: [docs/TESTING.md](docs/TESTING.md).
+Kết quả chạy trên máy 30/11: **228/228 test tự động đạt**. So với bộ 58 TC của QA: 45 đạt, 5 mới đạt một phần, 4 TC viết khác tài liệu hợp nhất, 4 chưa tự động. Chi tiết: [docs/TESTING.md](docs/TESTING.md).
 
 ## CI/CD (GitHub Actions)
 
@@ -95,7 +98,7 @@ Kết quả lần chạy đầy đủ gần nhất: **204/204 test đạt; 53/58
 
 ## Quy trình làm việc nhóm
 
-- Mỗi người làm trên nhánh riêng, mở Pull Request vào `integration`.
+- Mỗi người tạo nhánh mới từ `main`, mở Pull Request vào `integration`. Nhánh cũ có cấu trúc thư mục cũ, gộp thẳng sẽ xung đột.
 - CI phải xanh và có ít nhất 1 người review (mẫu PR trong `.github/`).
 - `integration` → `main` khi chốt mốc.
 - Test mới ghi mã TC trong tên để vào ma trận truy vết.

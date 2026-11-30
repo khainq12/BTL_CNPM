@@ -1,4 +1,4 @@
-# Kiến trúc WOMS (bản tích hợp 25/11/2026)
+# Kiến trúc WOMS (bản tích hợp, cập nhật 30/11/2026)
 
 ## 1. Nguyên tắc
 
@@ -19,10 +19,11 @@
 
 | Thư mục | Vai trò |
 | --- | --- |
-| `packages/domain` | `commands.ts` (lệnh nghiệp vụ), `statuses.ts`, `rules.ts`, `sla.ts`, `parts.ts`, `access.ts` (quyền xem), `public.ts` (dữ liệu cho khách), `dashboard.ts`, `seed.ts` (dữ liệu mẫu) |
-| `apps/api` | NestJS: `modules/*` (controller REST), `common/` (JWT + RBAC guard, lỗi, zod), `store/state-store.ts` (Unit of Work), `outbox/` (Event Handler), `prisma/` (schema + migration) |
-| `apps/staff-web` | Giao diện nhân viên. `src/api/service.ts` chọn `http.ts` (API thật) hoặc `mock.ts` (localStorage) theo `VITE_API_URL` |
-| `apps/portal` | Cổng khách hàng. `src/api.ts` gọi `/api/v1/public/*`; mã gốc TV7 giữ ở `src/legacy-tv7` |
+| `packages/domain` | `model/` (kiểu, 21 trạng thái, tham số), `rules/` (D1–D10, SLA, linh kiện), `commands/` (mỗi nghiệp vụ một file), `views/` (quyền xem, dữ liệu cho khách, bảng điều hành), `data/` (dữ liệu mẫu). Xem [README](../packages/domain/README.md) |
+| `apps/api` | NestJS: `modules/<tài nguyên>/` (controller REST; riêng phiếu chia `cases`, `warranty`, `repair`, `quality`), `common/` (JWT + RBAC guard, lỗi, zod), `database/state-store.ts` (Unit of Work), `jobs/outbox.worker.ts` (Event Handler), `prisma/` (schema + migration) |
+| `apps/staff-web` | Giao diện nhân viên. `src/api/service.ts` chọn `http.ts` (API thật) hoặc `mock.ts` (localStorage) theo `VITE_API_URL`. `features/<màn hình>/`; phiếu bảo hành chia `cases/dialogs` (mỗi thao tác một file), `cases/detail` (mỗi thẻ một file), `cases/components` |
+| `apps/portal` | Cổng khách hàng. `src/api.ts` gọi `/api/v1/public/*` |
+| `reference` | Bản gốc của Đạt, Nam, Tường Anh, chỉ để đối chiếu. Xem [README](../reference/README.md) |
 | `e2e` | Playwright, Page Object (`support/pages.ts`), dựng dữ liệu qua API (`support/api.ts`) |
 
 ## 3. Một lệnh ghi đi qua backend như thế nào
@@ -58,7 +59,7 @@ sequenceDiagram
 
 ## 4. Đối chiếu schema với ERD/SQL của Nam
 
-| ERD v0.2 / `db/reference/01_create_oltp_tables.sql` | Schema Prisma (`apps/api/prisma/schema.prisma`) |
+| ERD v0.2 / `reference/tv5-nam-sql/01_create_oltp_tables.sql` | Schema Prisma (`apps/api/prisma/schema.prisma`) |
 | --- | --- |
 | users, roles, user_roles | `users` (enum `Role`: TN, CSKH, DP, KTV, KHO, QC, QL; mỗi tài khoản một vai trò, SUY_LUAN 1.4) |
 | customers, devices | `customers` (SĐT duy nhất), `devices` (serial duy nhất) |
@@ -66,7 +67,7 @@ sequenceDiagram
 | work_orders + work_tasks + task_assignments + work_order_parts | `work_orders`: công việc, linh kiện (giữ/cấp/dùng/trả), lịch sử phân công ở `data` JSONB |
 | parts, inventory_transactions | `parts` (CHECK tồn ≥ 0, giữ ≤ tồn), `stock_moves` |
 | inspections, inspection_items, handovers | trong `warranty_cases.data` (qc[], handover) |
-| case_status_history, workflow_transitions | `case_events` (lịch sử, seq tăng dần); bảng chuyển trạng thái nằm trong code (`statuses.ts`), có CHECK 21 trạng thái ở CSDL |
+| case_status_history, workflow_transitions | `case_events` (lịch sử, seq tăng dần); bảng chuyển trạng thái nằm trong code (`model/statuses.ts`); bước chuyển ngoài bảng bị chặn; có CHECK 21 trạng thái ở CSDL |
 | audit_logs | `audit_logs` |
 | sla_policies, sla_instances, sla_events | SLA tính từ dữ liệu phiếu (`sla.ts`, PARAM-08/09/16/17); mốc khởi tạo ghi `audit_logs` qua outbox |
 | (không có) | `approvals`, `complaints`, `holidays`, `outbox_events`, `notifications`, `idempotency_keys`, `counters` |
@@ -85,4 +86,7 @@ sequenceDiagram
 | 3 | Ảnh hiện trạng đang gửi dạng data URL trong JSON (tối đa 10 ảnh, 3 MB/ảnh); cần kho tệp có phân quyền (TC-053) | TV4 |
 | 4 | Khóa ghi toàn cục đủ cho một trung tâm; mở rộng nhiều chi nhánh thì đổi sang khóa theo phiếu/linh kiện | TV4 |
 | 5 | Kho dữ liệu (`02_create_dwh_tables.sql`) và ETL chưa nối | TV5 |
-| 6 | TC-004, 013, 028, 042, 053 chưa có chức năng tương ứng trong tài liệu hợp nhất (xem docs/TESTING.md) | TV2, TV9 |
+| 6 | TC-004, 013, 042, 053 chưa có chức năng tương ứng trong tài liệu hợp nhất (xem docs/TESTING.md) | TV2, TV9 |
+| 7 | Dùng backend nào làm bản chính: `apps/api` (đang chạy) hay `reference/tv4-dat-backend` | TV1, TV4 |
+| 8 | Bước IN_REPAIR → RETURN_PENDING (khách từ chối phương án mới) không có trong bảng 6.2, đang cho phép qua `EXTRA_TRANSITIONS` | TV2, TV5 |
+| 9 | Lịch sử theo thiết bị, nhắc báo giá PARAM-18, leo thang cảnh báo SLA của Tường Anh chưa đưa vào | TV7 |

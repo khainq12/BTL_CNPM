@@ -1,7 +1,7 @@
 import type { Approval, AuditEntry, Complaint, Customer, Device, Holiday, Part, StockMove, User, WarrantyCase, WorkOrder } from '../model/types'
 import * as seed from './seed'
 
-// Toàn bộ trạng thái nghiệp vụ mà các lệnh (commands.ts) đọc và ghi.
+// Toàn bộ trạng thái nghiệp vụ mà các lệnh (commands/) đọc và ghi.
 // Bản chạy thử giữ trong localStorage; backend nạp từ PostgreSQL trong một transaction rồi ghi lại phần thay đổi.
 export type Db = {
   users: User[]

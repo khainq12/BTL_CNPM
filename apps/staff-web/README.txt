@@ -22,7 +22,7 @@ CHẾ ĐỘ CHẠY
 
 TÀI KHOẢN MẪU
 
-Mật khẩu chung: xem hằng DEMO_PASSWORD trong packages/domain/src/seed.ts
+Mật khẩu chung: xem hằng DEMO_PASSWORD trong packages/domain/src/data/seed.ts
 
   tiepnhan     Nhân viên tiếp nhận
   cskh         Nhân viên CSKH/bảo hành
@@ -44,13 +44,12 @@ bấm "Khôi phục dữ liệu mẫu".
 
 CẤU TRÚC
 
-  src/domain/      Vai trò, 21 trạng thái và bảng chuyển trạng thái, tham số PARAM, quy tắc D1-D10,
-                   tính thời hạn theo giờ làm việc. Sửa ở đây khi nhóm chốt khác.
-  src/api/         Lớp gọi API (service.ts) và hook dùng chung (hooks.ts). Thay bằng API thật của TV4.
-  src/mock/        Dữ liệu giả và nơi lưu (localStorage).
-  src/features/    Các màn hình nghiệp vụ.
+  (quy tắc)        Ở packages/domain: vai trò, 21 trạng thái, PARAM, D1-D10, giờ làm việc.
+  src/api/         Lớp gọi API: service.ts chọn http.ts (API thật) hoặc mock.ts (dữ liệu giả).
+  src/features/    Các màn hình nghiệp vụ, mỗi màn hình một thư mục. Phiếu bảo hành:
+                   cases/dialogs (hộp thoại thao tác), cases/detail (thẻ chi tiết), cases/components.
   src/routes/      Định tuyến (TanStack Router, tự sinh routeTree.gen.ts).
-  SUY_LUAN.txt     Các điểm TV6 tự suy luận khi tài liệu chưa rõ, kèm người cần xác nhận.
+  docs/frontend/SUY_LUAN.txt   Các điểm TV6 tự suy luận khi tài liệu chưa rõ, kèm người cần xác nhận.
 
 
 MÀN HÌNH

@@ -1,5 +1,5 @@
 // Schema PostgreSQL của WOMS (TV4/TV5).
-// Đối chiếu ERD v0.2 và db/reference/01_create_oltp_tables.sql của Nam: giữ các thực thể chính
+// Đối chiếu ERD v0.2 và reference/tv5-nam-sql/01_create_oltp_tables.sql của Nam: giữ các thực thể chính
 // (users, customers, devices, warranty_cases, work_orders, parts, inventory_transactions, case_status_history,
 // audit_logs, approvals), bổ sung bảng hạ tầng (outbox_events, idempotency_keys, notifications, counters).
 // Phần lồng nhau của một ca (chẩn đoán, báo giá, QC, bàn giao, đổi phương án, tạm dừng SLA) lưu JSONB trong cột data

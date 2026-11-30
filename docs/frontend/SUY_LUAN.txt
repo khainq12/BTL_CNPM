@@ -84,8 +84,10 @@ Khi nhóm chốt khác đi, sửa ở file cấu hình tương ứng (ghi trong 
      bị từ chối thì chỉ còn "Có phí" hoặc "Không sửa".
 
 2.6. Kết luận "chưa rõ" sau chẩn đoán không có trạng thái riêng trong bảng 6.2.
-     TV6 dùng nhánh "Đề nghị ngoại lệ" (WAITING_APPROVAL) cho trường hợp D6, D7.
-     Cần xác nhận: TV5 (có cần thêm ELIGIBILITY_REVIEW -> WAITING_INFORMATION không).
+     Bản cũ dùng nhánh "Đề nghị ngoại lệ" (WAITING_APPROVAL) cho D6, D7: sai, vì D6/D7 chưa được kết luận.
+     Sửa 30/11: phiếu ở lại ELIGIBILITY_REVIEW. D6: CSKH bấm "Bổ sung kết quả sơ bộ". D7: kỹ thuật viên
+     bấm "Cập nhật biên bản chẩn đoán" (giữ bản cũ). Xong mới kết luận được.
+     Cần xác nhận: TV2, TV5 (có cần trạng thái riêng không).
 
 2.7. Kho có 2 bước: "Giữ linh kiện" (trừ khả dụng, tăng đã giữ) và "Cấp phát cho kỹ thuật viên"
      (trừ tồn thực tế). Kỹ thuật viên chỉ bấm "Bắt đầu sửa" khi đã nhận đủ linh kiện (BR-13).

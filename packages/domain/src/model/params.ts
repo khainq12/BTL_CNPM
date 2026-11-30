@@ -4,6 +4,7 @@ export const PARAMS = {
   defaultWarrantyMonths: 12, // PARAM-02
   quoteApprovalThreshold: 2_000_000, // PARAM-03
   quoteWaitDays: 5, // PARAM-04
+  quoteReminderDays: [2, 4], // PARAM-18
   pickupHoldDays: 30, // PARAM-05
   minStock: 5, // PARAM-06
   inspectionFee: 100_000, // PARAM-07

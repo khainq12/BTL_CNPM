@@ -22,7 +22,7 @@ type Booted = {
   app: { close(): Promise<void>; get<T>(t: unknown): T; getHttpServer(): unknown }
   http: Parameters<typeof request>[0]
   prisma: import('@prisma/client').PrismaClient
-  worker: { drain(): Promise<number>; scanSla(now?: number): Promise<number> }
+  worker: { drain(): Promise<number>; scan(now?: number): Promise<{ created: number; closed: number; reminders: number }> }
 }
 
 export async function boot(): Promise<Booted> {

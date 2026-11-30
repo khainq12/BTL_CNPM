@@ -43,15 +43,22 @@ export class PublicController {
   )
   async lookup(@Body(zp(S.publicLookup)) b: B<'publicLookup'>) {
     const c = await this.find(b.code, b.phone)
-    const [devices, siblings, notes] = await Promise.all([
+    const [devices, siblings, workOrders, parts, notes] = await Promise.all([
       this.prisma.device.findMany({ where: { customerId: c.customerId } }),
       this.prisma.warrantyCase.findMany({ where: { customerId: c.customerId }, include: { events: true } }),
+      this.prisma.workOrder.findMany({ where: { case: { customerId: c.customerId } } }),
+      this.prisma.part.findMany(),
       this.prisma.notification.findMany({ where: { caseId: c.id, channel: { not: 'NOI_BO' } }, orderBy: { createdAt: 'desc' }, take: 10 }),
     ])
-    const db = { devices: devices.map(M.deviceFromRow), cases: siblings.map(M.caseFromRow) }
+    const db = {
+      devices: devices.map(M.deviceFromRow),
+      cases: siblings.map(M.caseFromRow),
+      workOrders: workOrders.map(M.woFromRow),
+      parts: parts.map(M.partFromRow),
+    }
     return {
       case: toPublicCase(db, c),
-      history: publicHistory(db, c.customerId),
+      history: publicHistory(db, c),
       notifications: notes.map((n) => ({ at: n.createdAt.toISOString(), text: n.message })),
     }
   }

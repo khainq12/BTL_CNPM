@@ -6,7 +6,7 @@ import { setHolidays } from '@/domain/rules/sla'
 
 export type { Db }
 
-const KEY = 'woms-db-v3' // đổi khi cấu trúc dữ liệu giả thay đổi, để trình duyệt nạp lại dữ liệu mẫu
+const KEY = 'woms-db-v4' // đổi khi cấu trúc dữ liệu giả thay đổi, để trình duyệt nạp lại dữ liệu mẫu
 
 const fresh = createSeedDb
 

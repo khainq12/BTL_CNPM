@@ -42,6 +42,7 @@ export const PAGE_ROLES = {
   approvals: ['QL'],
   dashboard: ['QL'],
   complaints: ['CSKH', 'QL'],
+  alerts: ['CSKH', 'DP', 'QL'],
   users: ['QL'],
   audit: ['QL'],
   calendar: ['QL'],

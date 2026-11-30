@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import type { Approval, Complaint, Customer, Device, Part, User, WarrantyCase, WorkOrder } from '@woms/domain'
+import type { Alert, Approval, Complaint, Customer, Device, Part, User, WarrantyCase, WorkOrder } from '@woms/domain'
 
 // Chuyển giữa dòng PostgreSQL và đối tượng miền (@woms/domain/types). Thời gian: DB lưu timestamptz (UTC), miền dùng chuỗi ISO.
 
@@ -147,4 +147,20 @@ export function complaintFromRow(r: Row<Prisma.ComplaintGetPayload<object>>): Co
 export function complaintToRow(q: Complaint) {
   const { id, code, caseId, status, createdAt, ...rest } = q
   return { id, code, caseId, status, createdAt: new Date(createdAt), data: json(plain(rest)) }
+}
+
+export function alertFromRow(r: Row<Prisma.AlertGetPayload<object>>): Alert {
+  return plain({
+    ...((r.data ?? {}) as object),
+    id: r.id,
+    key: r.key,
+    kind: r.kind,
+    status: r.status,
+    caseId: r.caseId,
+    raisedAt: r.raisedAt.toISOString(),
+  }) as Alert
+}
+export function alertToRow(a: Alert) {
+  const { id, key, kind, status, caseId, raisedAt, ...rest } = a
+  return { id, key, kind, status, caseId, raisedAt: new Date(raisedAt), data: json(plain(rest)) }
 }

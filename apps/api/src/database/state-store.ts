@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
-import { ApiError, emptyDb, PUBLIC_STEP_OF, setHolidays, type Approval, type Db, type WarrantyCase } from '@woms/domain'
+import { ALERT_LABEL, ApiError, emptyDb, OPEN_STATUSES, PUBLIC_STEP_OF, setHolidays, type Alert, type Approval, type Db, type WarrantyCase } from '@woms/domain'
 import { randomUUID } from 'node:crypto'
 import { PrismaService } from './prisma.service'
 import * as M from './mappers'
@@ -13,6 +13,8 @@ export type Scope = {
   woId?: string
   approvalId?: string
   complaintId?: string
+  alertId?: string
+  openCases?: boolean // mọi phiếu chưa kết thúc và cảnh báo của chúng (quét định kỳ)
   idempotencyKey?: string
   intake?: { phone?: string; serial?: string; customerId?: string; deviceId?: string }
 }
@@ -49,7 +51,7 @@ export class StateStore {
   async snapshot(opts: { auditLimit?: number; stockMoveLimit?: number } = {}): Promise<Db> {
     return this.prisma.$transaction(
       async (tx) => {
-        const [users, customers, devices, parts, cases, workOrders, approvals, complaints, stockMoves, audit, holidays, counters] = await Promise.all([
+        const [users, customers, devices, parts, cases, workOrders, approvals, complaints, alerts, stockMoves, audit, holidays, counters] = await Promise.all([
           tx.user.findMany({ orderBy: { createdAt: 'asc' } }),
           tx.customer.findMany(),
           tx.device.findMany(),
@@ -58,6 +60,7 @@ export class StateStore {
           tx.workOrder.findMany(),
           tx.approval.findMany({ orderBy: { requestedAt: 'desc' } }),
           tx.complaint.findMany({ orderBy: { createdAt: 'desc' } }),
+          tx.alert.findMany({ orderBy: { raisedAt: 'desc' }, take: 500 }),
           tx.stockMove.findMany({ orderBy: { at: 'desc' }, take: opts.stockMoveLimit ?? 500 }),
           tx.auditLog.findMany({ orderBy: { at: 'desc' }, take: opts.auditLimit ?? 1000 }),
           tx.holiday.findMany({ orderBy: { date: 'asc' } }),
@@ -72,6 +75,7 @@ export class StateStore {
         db.workOrders = workOrders.map(M.woFromRow)
         db.approvals = approvals.map(M.approvalFromRow)
         db.complaints = complaints.map(M.complaintFromRow)
+        db.alerts = alerts.map(M.alertFromRow)
         db.stockMoves = stockMoves.map((s) =>
           M.plain({ ...s, at: s.at.toISOString(), woCode: s.woCode ?? undefined, note: s.note ?? undefined })
         ) as Db['stockMoves']
@@ -123,6 +127,20 @@ export class StateStore {
     if (s.complaintId) {
       const q = await tx.complaint.findUnique({ where: { id: s.complaintId } })
       if (q) db.complaints.push(M.complaintFromRow(q))
+    }
+    if (s.alertId) {
+      const a = await tx.alert.findUnique({ where: { id: s.alertId } })
+      if (a) {
+        db.alerts.push(M.alertFromRow(a))
+        caseIds.add(a.caseId)
+      }
+    }
+    if (s.openCases) {
+      const open = await tx.warrantyCase.findMany({ where: { status: { in: OPEN_STATUSES } }, select: { id: true } })
+      const alerts = await tx.alert.findMany({ where: { OR: [{ caseId: { in: open.map((c) => c.id) } }, { status: { not: 'DA_XU_LY' } }] } })
+      db.alerts = alerts.map(M.alertFromRow)
+      for (const x of open) caseIds.add(x.id)
+      for (const a of alerts) caseIds.add(a.caseId)
     }
     if (s.idempotencyKey) {
       const k = await tx.idempotencyKey.findUnique({ where: { key: s.idempotencyKey } })
@@ -236,6 +254,23 @@ export class StateStore {
     const qs = changed(before.complaints, after.complaints)
     for (const q of qs.created) await tx.complaint.create({ data: M.complaintToRow(q) })
     for (const q of qs.updated) await tx.complaint.update({ where: { id: q.id }, data: M.complaintToRow(q) })
+
+    const alerts = changed(before.alerts, after.alerts)
+    const oldAlerts = new Map(before.alerts.map((a) => [a.id, a]))
+    const alertEvent = (type: string, a: Alert) =>
+      outbox.push({
+        type,
+        aggregateId: a.caseId,
+        payload: { code: after.cases.find((c) => c.id === a.caseId)?.code, label: ALERT_LABEL[a.kind], detail: a.detail },
+      })
+    for (const a of alerts.created) {
+      await tx.alert.create({ data: M.alertToRow(a) })
+      alertEvent('AlertRaised', a)
+    }
+    for (const a of alerts.updated) {
+      await tx.alert.update({ where: { id: a.id }, data: M.alertToRow(a) })
+      if (a.status === 'CHUYEN_QUAN_LY' && oldAlerts.get(a.id)!.status === 'MOI') alertEvent('AlertEscalated', a)
+    }
 
     const oldMoves = new Set(before.stockMoves.map((m) => m.id))
     const moves = after.stockMoves.filter((m) => !oldMoves.has(m.id))

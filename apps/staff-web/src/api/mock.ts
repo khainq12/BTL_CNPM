@@ -86,10 +86,15 @@ export const handover = cmd(C.handover)
 export const decideApproval = cmd(C.decideApproval)
 export const createComplaint = cmd(C.createComplaint)
 export const updateComplaint = cmd(C.updateComplaint)
+export const handleAlert = cmd(C.handleAlert)
+export const escalateAlert = cmd(C.escalateAlert)
 export const addHoliday = cmd(C.addHoliday)
 export const removeHoliday = cmd(C.removeHoliday)
 
-// Dữ liệu đọc: bản chạy thử đọc thẳng từ localStorage.
+// Dữ liệu đọc: bản chạy thử đọc thẳng từ localStorage. Không có tiến trình nền nên quét cảnh báo mỗi lần đọc.
 export async function fetchWorkspace(): Promise<Db> {
-  return structuredClone(loadDb())
+  const db = structuredClone(loadDb())
+  const r = C.scanAlerts(db)
+  if (r.created || r.closed) saveDb(db)
+  return db
 }

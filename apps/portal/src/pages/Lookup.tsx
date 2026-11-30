@@ -1,7 +1,7 @@
 import { PUBLIC_STEPS } from '@woms/domain'
 import { useState, type FormEvent } from 'react'
 import { DEMO_OTP, errorText, isDemo, lookup, respondQuote, type LookupResult } from '../api'
-import { formatMoney, formatTime } from '../format'
+import { formatDate, formatMoney, formatTime } from '../format'
 
 // Tra cứu tiến độ (TV7-01..06). Giữ cách làm của bản mẫu TV7: cần cả mã phiếu và số điện thoại, sai quá 5 lần thì hỏi
 // câu xác nhận; máy chủ còn giới hạn số lần gọi theo IP.
@@ -224,41 +224,83 @@ function CaseView({ data, auth, reload, openOther, back }: { data: LookupResult;
         </section>
       </div>
 
-      <section className="card">
-        <h2>Các phiếu khác của bạn</h2>
+      <section className="card" aria-label="Lịch sử thiết bị">
+        <h2>Lịch sử bảo hành, sửa chữa của thiết bị này</h2>
         <div className="tw">
           <table>
             <thead>
               <tr>
                 <th>Mã phiếu</th>
-                <th>Thiết bị</th>
                 <th>Gửi lúc</th>
                 <th>Tiến độ</th>
+                <th>Linh kiện đã thay</th>
+                <th>Bảo hành sau sửa đến</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {data.history.map((x) => (
-                <tr key={x.code}>
-                  <td>{x.code}</td>
-                  <td>{x.device}</td>
-                  <td>{formatTime(x.createdAt)}</td>
-                  <td>{x.stepLabel}</td>
-                  <td>
-                    {x.code === v.code ? (
-                      <small>Đang xem</small>
-                    ) : (
-                      <button className="btn s" onClick={() => openOther(x.code)}>
-                        Xem
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {data.history
+                .filter((x) => x.sameDevice)
+                .map((x) => (
+                  <tr key={x.code}>
+                    <td>{x.code}</td>
+                    <td>{formatTime(x.createdAt)}</td>
+                    <td>{x.stepLabel}</td>
+                    <td>{x.replacedParts.map((p) => `${p.name} × ${p.qty}`).join(', ') || '—'}</td>
+                    <td>{formatDate(x.warrantyUntil)}</td>
+                    <td>
+                      <OpenCase code={x.code} current={v.code} open={openOther} />
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
+        <small>Bảo hành sau sửa chữa tính 6 tháng từ ngày bàn giao, trong phạm vi nội dung đã sửa.</small>
       </section>
+
+      {data.history.some((x) => !x.sameDevice) && (
+        <section className="card" aria-label="Thiết bị khác">
+          <h2>Thiết bị khác của bạn</h2>
+          <div className="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã phiếu</th>
+                  <th>Thiết bị</th>
+                  <th>Gửi lúc</th>
+                  <th>Tiến độ</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {data.history
+                  .filter((x) => !x.sameDevice)
+                  .map((x) => (
+                    <tr key={x.code}>
+                      <td>{x.code}</td>
+                      <td>{x.device}</td>
+                      <td>{formatTime(x.createdAt)}</td>
+                      <td>{x.stepLabel}</td>
+                      <td>
+                        <OpenCase code={x.code} current={v.code} open={openOther} />
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </>
+  )
+}
+
+function OpenCase({ code, current, open }: { code: string; current: string; open: (code: string) => Promise<void> }) {
+  if (code === current) return <small>Đang xem</small>
+  return (
+    <button className="btn s" onClick={() => open(code)}>
+      Xem
+    </button>
   )
 }

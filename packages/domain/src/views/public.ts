@@ -1,4 +1,5 @@
 import type { Db } from '../data/db'
+import { afterRepairWarrantyUntil } from '../rules/decision'
 import { slaInfo } from '../rules/sla'
 import type { CaseStatus, WarrantyCase } from '../model/types'
 
@@ -133,10 +134,16 @@ export function toPublicCase(db: Pick<Db, 'devices'>, c: WarrantyCase, now = Dat
   }
 }
 
-// Các phiếu khác của cùng chủ thiết bị (chỉ hiện sau khi đã xác thực bằng mã phiếu + số điện thoại).
-export function publicHistory(db: Pick<Db, 'cases' | 'devices'>, customerId: string) {
+function replacedParts(db: Pick<Db, 'workOrders' | 'parts'>, c: WarrantyCase) {
+  const w = db.workOrders.find((x) => x.id === c.workOrderId)
+  return (w?.parts ?? []).filter((p) => p.used > 0).map((p) => ({ name: db.parts.find((x) => x.id === p.partId)?.name ?? 'Linh kiện', qty: p.used }))
+}
+
+// Lịch sử bảo hành, sửa chữa của khách (StRS-04): các lần của đúng thiết bị đang xem và các thiết bị khác của cùng khách.
+// Chỉ gồm phiếu của khách đã xác thực bằng mã phiếu + số điện thoại. Linh kiện chỉ ghi tên và số lượng đã thay, không ghi giá hay mã kho.
+export function publicHistory(db: Pick<Db, 'cases' | 'devices' | 'workOrders' | 'parts'>, current: Pick<WarrantyCase, 'customerId' | 'deviceId'>) {
   return db.cases
-    .filter((c) => c.customerId === customerId)
+    .filter((c) => c.customerId === current.customerId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((c) => {
       const d = db.devices.find((x) => x.id === c.deviceId)
@@ -146,6 +153,9 @@ export function publicHistory(db: Pick<Db, 'cases' | 'devices'>, customerId: str
         createdAt: c.createdAt,
         stepLabel: PUBLIC_STEPS[PUBLIC_STEP_OF[c.status]],
         final: FINAL_PUBLIC.includes(c.status),
+        sameDevice: c.deviceId === current.deviceId,
+        replacedParts: c.status === 'COMPLETED' ? replacedParts(db, c) : [],
+        warrantyUntil: afterRepairWarrantyUntil(c),
       }
     })
 }

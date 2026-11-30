@@ -63,14 +63,14 @@ Tài khoản mẫu (mật khẩu chung `Woms@2026`, chỉ là dữ liệu thử)
 
 | Lệnh | Tầng | Số test (30/11) |
 | --- | --- | ---: |
-| `npm run test -w @woms/domain` | Unit quy tắc nghiệp vụ, SLA, phân quyền, dữ liệu công khai | 103 |
+| `npm run test -w @woms/domain` | Unit quy tắc nghiệp vụ, SLA, phân quyền, dữ liệu công khai | 137 |
 | `npm run test -w @woms/portal` | Unit cổng khách hàng (gọi API, định dạng) | 7 |
 | `npm run test -w @woms/staff-web` | Component khung giao diện (có sẵn từ template shadcn-admin) | 44 |
-| `npm run test:api` | Tích hợp API + PostgreSQL thật (RBAC, đồng thời, outbox, portal, quy tắc D1–D10) | 47 |
-| `npm run test:e2e` | E2E Playwright: giao diện nhân viên + cổng khách hàng (máy tính, điện thoại) | 30 |
+| `npm run test:api` | Tích hợp API + PostgreSQL thật (RBAC, đồng thời, outbox, portal, quy tắc D1–D10, cảnh báo) | 54 |
+| `npm run test:e2e` | E2E Playwright: giao diện nhân viên + cổng khách hàng (máy tính, điện thoại) | 34 |
 | `npm run report` | Báo cáo + ma trận truy vết 58 TC → `reports/test-report.html`, `.md`, `.xlsx` | |
 
-Kết quả chạy trên máy 30/11: **231/231 test tự động đạt**. So với bộ 58 TC của QA: 45 đạt, 5 mới đạt một phần, 4 TC viết khác tài liệu hợp nhất, 4 chưa tự động. Chi tiết: [docs/TESTING.md](docs/TESTING.md).
+Kết quả chạy trên máy 30/11: **276/276 test tự động đạt**. So với bộ 58 TC của QA: 45 đạt, 5 mới đạt một phần, 4 TC viết khác tài liệu hợp nhất, 4 chưa tự động. Chi tiết: [docs/TESTING.md](docs/TESTING.md).
 
 ## CI/CD (GitHub Actions)
 

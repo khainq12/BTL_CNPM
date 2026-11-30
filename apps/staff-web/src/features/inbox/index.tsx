@@ -7,7 +7,8 @@ import { fmtAgo, fmtDateTime } from '@/domain/model/format'
 import { PARAMS } from '@/domain/model/params'
 import { ROLE_LABEL } from '@/domain/model/roles'
 import { shortageNeedsAction } from '@/domain/rules/parts'
-import { openPause, SLA_RANK, slaInfo, waitingForParts } from '@/domain/rules/sla'
+import { currentAlerts } from '@/domain/rules/alerts'
+import { SLA_RANK, slaInfo, waitingForParts } from '@/domain/rules/sla'
 import type { WarrantyCase } from '@/domain/model/types'
 import { canSeeCustomer } from '@/features/cases/logic'
 import { openChange } from '@/domain/rules/plan-change'
@@ -83,7 +84,7 @@ export function Inbox() {
         { title: 'Sẵn sàng sửa, chờ phân công', rows: by('READY_TO_REPAIR'), empty: 'Không có lệnh sửa chữa chờ phân công.', link: { to: '/dieu-phoi', label: 'Bảng điều phối' } },
         { title: 'Đang chờ xác nhận đổi phương án', hint: 'Kỹ thuật viên tạm ngừng cho tới khi CSKH và khách xác nhận (BR-12).', rows: db.cases.filter((c) => !!openChange(c)), empty: 'Không có lệnh đang chờ đổi phương án.' },
         { title: 'Sắp quá hạn và quá hạn', hint: 'Cảnh báo khi còn 4 giờ làm việc (PARAM-09).', rows: urgent, empty: 'Không có phiếu nào sắp quá hạn.' },
-        { title: `Chờ linh kiện quá ${PARAMS.partWaitWarnDays} ngày`, rows: db.cases.filter((c) => waitingForParts(c) && since(openPause(c, 'CHO_LINH_KIEN')?.start) >= PARAMS.partWaitWarnDays), empty: 'Không có lệnh chờ linh kiện quá lâu.' }
+        { title: `Chờ linh kiện quá ${PARAMS.partWaitWarnDays} ngày`, rows: db.cases.filter((c) => currentAlerts(c).some((a) => a.kind === 'CHO_LINH_KIEN')), empty: 'Không có lệnh chờ linh kiện quá lâu.' }
       )
       break
     case 'KTV':
@@ -255,7 +256,7 @@ function QueueBlock({ q, showCustomer }: { q: Queue; showCustomer: boolean }) {
                 </div>
                 <div className='flex flex-wrap items-center gap-1.5'>
                   <StatusBadge status={c.status} />
-                  {c.status === 'QUOTED' && since(c.quotes.at(-1)?.sentAt) >= PARAMS.quoteWaitDays && <Pill tone='wait'>Gọi lại khách</Pill>}
+                  {currentAlerts(c).some((a) => a.kind === 'BAO_GIA_CHUA_TRA_LOI') && <Pill tone='wait'>Gọi lại khách</Pill>}
                 </div>
                 <SlaBadge c={c} />
                 <time dateTime={lastEventAt(c)} title={`Cập nhật ${fmtDateTime(lastEventAt(c))}`} className='text-muted-foreground text-xs tabular-nums lg:text-right'>

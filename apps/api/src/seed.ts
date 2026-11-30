@@ -13,6 +13,7 @@ const TABLES = [
   'audit_logs',
   'stock_moves',
   'complaints',
+  'alerts',
   'approvals',
   'case_events',
   'work_orders',

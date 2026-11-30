@@ -50,7 +50,7 @@ export async function lookup(code: string, phone: string): Promise<LookupResult>
   const db = load()
   const c = findPublicCase(db, code, phone)
   if (!c) throw new ApiError(404, NOT_FOUND)
-  return { case: toPublicCase(db, c), history: publicHistory(db, c.customerId), notifications: [] }
+  return { case: toPublicCase(db, c), history: publicHistory(db, c), notifications: [] }
 }
 
 export async function submitRequest(input: RequestInput, idempotencyKey: string): Promise<{ code: string; message: string }> {

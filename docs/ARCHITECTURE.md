@@ -55,7 +55,7 @@ sequenceDiagram
   - mỗi lần tạo phiếu hoặc đổi trạng thái ghi `outbox_events` trong cùng transaction;
   - `OutboxWorker` đọc từng dòng với `FOR UPDATE SKIP LOCKED`, sinh thông báo cho khách (kênh SMS mô phỏng) và mốc khởi tạo SLA, rồi đánh dấu đã xử lý;
   - `notifications.event_id` là khóa duy nhất, nên xử lý lại không gửi trùng (TC-051, TC-052);
-  - tiến trình nền còn quét SLA để sinh cảnh báo nội bộ (TC-039).
+  - tiến trình nền còn quét định kỳ: sinh và tự đóng cảnh báo (BR-25, TC-039), gửi lời nhắc báo giá cho khách (PARAM-18). Quét không làm đổi `version` của phiếu nên không gây xung đột với người đang thao tác.
 
 ## 4. Đối chiếu schema với ERD/SQL của Nam
 
@@ -69,7 +69,8 @@ sequenceDiagram
 | inspections, inspection_items, handovers | trong `warranty_cases.data` (qc[], handover) |
 | case_status_history, workflow_transitions | `case_events` (lịch sử, seq tăng dần); bảng chuyển trạng thái nằm trong code (`model/statuses.ts`); bước chuyển ngoài bảng bị chặn; có CHECK 21 trạng thái ở CSDL |
 | audit_logs | `audit_logs` |
-| sla_policies, sla_instances, sla_events | SLA tính từ dữ liệu phiếu (`sla.ts`, PARAM-08/09/16/17); mốc khởi tạo ghi `audit_logs` qua outbox |
+| sla_events | `alerts` (cảnh báo: tình trạng, người xử lý, kết quả; `key` duy nhất để quét lại không trùng) |
+| sla_policies, sla_instances | SLA tính từ dữ liệu phiếu (`sla.ts`, PARAM-08/09/16/17); mốc khởi tạo ghi `audit_logs` qua outbox |
 | (không có) | `approvals`, `complaints`, `holidays`, `outbox_events`, `notifications`, `idempotency_keys`, `counters` |
 | `02_create_dwh_tables.sql` (kho dữ liệu) | chưa tích hợp; ETL từ bảng OLTP trên sang DWH là việc tiếp theo của TV5 |
 
@@ -89,4 +90,6 @@ sequenceDiagram
 | 6 | TC-004, 013, 042, 053 chưa có chức năng tương ứng trong tài liệu hợp nhất (xem docs/TESTING.md) | TV2, TV9 |
 | 7 | Dùng backend nào làm bản chính: `apps/api` (đang chạy) hay `reference/tv4-dat-backend` | TV1, TV4 |
 | 8 | Bước IN_REPAIR → RETURN_PENDING (khách từ chối phương án mới) chưa có dòng trong bảng 6.2. Căn cứ để giữ: BR-09, C14, AT-06 và câu mở đầu mục 6.2. Có test. Đề nghị bổ sung dòng vào bảng | TV2, TV5 |
-| 9 | Còn thiếu so với tài liệu: StRS-04 (cổng khách chưa hiện linh kiện đã thay và hạn bảo hành sau sửa), PARAM-18/04 (nhắc báo giá, báo CSKH sau 5 ngày), BR-25 (trạng thái và kết quả xử lý cảnh báo), PARAM-15 (chờ linh kiện quá 3 ngày mới hiện ở hộp việc, chưa gửi thông báo). Bản của Tường Anh có phần tính cho các mục này | TV7, TV4 |
+| 9 | Phần của Tường Anh đã đưa vào 30/11: StRS-04, PARAM-18/04, BR-25, PARAM-15. Các điểm tự suy luận ở `docs/frontend/SUY_LUAN.txt` mục 5, cần xác nhận | TV7, TV2 |
+| 10 | FR-14 ghi cảnh báo ở 75% thời hạn, PARAM-09 và mục 6.3 ghi còn 4 giờ làm việc. Phần mềm theo PARAM-09 | TV2 |
+| 11 | PARAM-05 (quá 30 ngày chưa nhận máy) mới hiện ở hộp việc CSKH, chưa có cảnh báo gửi quản lý | TV7 |

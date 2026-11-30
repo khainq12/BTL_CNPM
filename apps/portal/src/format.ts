@@ -8,3 +8,5 @@ export function formatTime(iso?: string) {
 }
 
 export const formatMoney = (n: number) => `${n.toLocaleString('vi-VN')} ₫`
+
+export const formatDate = (iso?: string) => formatTime(iso).split(' ').at(-1)!

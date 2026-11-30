@@ -285,6 +285,24 @@ export type Complaint = {
   updatedAt: string
 }
 
+// Cảnh báo chậm trễ (BR-25): lưu tình trạng và kết quả xử lý. key cố định theo từng lần vi phạm để quét lại không sinh trùng.
+export type AlertKind = 'SAP_QUA_HAN' | 'QUA_HAN' | 'CHO_LINH_KIEN' | 'BAO_GIA_CHUA_TRA_LOI'
+export type AlertStatus = 'MOI' | 'CHUYEN_QUAN_LY' | 'DA_XU_LY'
+
+export type Alert = {
+  id: string
+  key: string
+  kind: AlertKind
+  caseId: string
+  status: AlertStatus
+  raisedAt: string
+  detail: string
+  dueAt?: string
+  result?: string
+  autoClosed?: boolean // hệ thống tự đóng vì điều kiện không còn
+  log: { at: string; by: string; status: AlertStatus; text: string }[]
+}
+
 // Ngày nghỉ lễ không tính vào hạn xử lý (lịch làm việc, mục 6.3). Ngày theo giờ Việt Nam, dạng yyyy-MM-dd.
 export type Holiday = { date: string; name: string }
 

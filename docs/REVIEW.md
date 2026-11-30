@@ -30,6 +30,7 @@ Tên file gần như giống nhau ở các tầng. Ví dụ xem bước kết lu
 | 8. Bàn giao | `handover.ts` | `cases/quality` | `cases/dialogs/handover` | `5-qc-ban-giao` |
 | Phê duyệt | `approvals.ts` | `approvals` | `approvals/` | `2-…`, API: `cases/phe-duyet-dieu-hanh` |
 | Khiếu nại, hủy | `complaints.ts`, `intake.ts` | `complaints`, `cases/cases` | `complaints/` | `6-nhat-ky-huy-khieu-nai` |
+| Cảnh báo, nhắc báo giá | `alerts.ts`, `rules/alerts.ts` | `alerts`, việc nền ở `apps/api/src/jobs` | `alerts/` | `8-canh-bao`, API: `platform/canh-bao` |
 | Tài khoản, lịch | `users.ts`, `calendar.ts`, `auth.ts` | `admin`, `auth` | `admin/`, `auth/` | API: `auth/` |
 | Cổng khách hàng | `quote.ts`, `online-request.ts`, `views/public.ts` | `public` | `apps/portal/src` | `7-cong-khach-hang` |
 

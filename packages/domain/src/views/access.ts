@@ -1,4 +1,5 @@
 import type { Db } from '../data/db'
+import { canSeeAlert } from '../rules/alerts'
 import type { User, WarrantyCase, WorkOrder } from '../model/types'
 
 // Quyền xem dữ liệu theo vai trò (ma trận phân quyền 5.3, AT-14). Dùng ở cả giao diện (ẩn/hiện) và backend (lọc dữ liệu trả về).
@@ -45,6 +46,7 @@ export function workspaceView(db: Db, me: User): Db {
     workOrders: db.workOrders.filter((w) => caseIds.has(w.caseId)),
     approvals: me.role === 'QL' || me.role === 'KHO' || me.role === 'CSKH' ? db.approvals : db.approvals.filter((a) => !a.caseId || caseIds.has(a.caseId)),
     complaints: ['CSKH', 'QL'].includes(me.role) ? db.complaints : [],
+    alerts: db.alerts.filter((a) => canSeeAlert(me, a)),
     stockMoves: ['KHO', 'QL', 'DP', 'KTV'].includes(me.role) ? db.stockMoves : [],
     audit: me.role === 'QL' ? db.audit : [],
     holidays: db.holidays,

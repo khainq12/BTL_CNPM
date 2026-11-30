@@ -91,6 +91,9 @@ export const decideApproval = (_u: User, ...[id, d]: Args<typeof C.decideApprova
 export const createComplaint = (_u: User, caseId: string, content: string) => call('POST', '/complaints', { caseId, content })
 export const updateComplaint = (_u: User, ...[id, status, resolution]: Args<typeof C.updateComplaint>) => call('PATCH', `/complaints/${id}`, { status, resolution })
 
+export const handleAlert = (_u: User, id: string, note: string) => call('POST', `/alerts/${id}/handle`, { note })
+export const escalateAlert = (_u: User, id: string, note: string) => call('POST', `/alerts/${id}/escalate`, { note })
+
 export const saveUser = (_u: User, u: Parameters<typeof C.saveUser>[2]) => (u.id ? call<User>('PUT', `/users/${u.id}`, u) : call<User>('POST', '/users', u))
 export const resetPassword = (_u: User, userId: string) => call('POST', `/users/${userId}/reset-password`)
 export const addHoliday = (_u: User, date: string, name: string) => call('POST', '/holidays', { date, name })

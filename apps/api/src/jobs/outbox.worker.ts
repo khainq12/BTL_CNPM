@@ -1,9 +1,9 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common'
-import { OPEN_STATUSES, PUBLIC_NOTE, PUBLIC_STEPS, setHolidays, slaInfo, type CaseStatus } from '@woms/domain'
+import { commands as C, dueReminder, PUBLIC_NOTE, PUBLIC_STEPS, type CaseStatus } from '@woms/domain'
 import { randomUUID } from 'node:crypto'
 import { CONFIG, type AppConfig } from '../config'
 import { PrismaService } from '../database/prisma.service'
-import * as M from '../database/mappers'
+import { StateStore } from '../database/state-store'
 
 type OutboxRow = { id: string; type: string; aggregateId: string; payload: Record<string, unknown>; attempts: number }
 
@@ -19,12 +19,17 @@ export class OutboxWorker implements OnApplicationBootstrap, OnModuleDestroy {
 
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(StateStore) private readonly store: StateStore,
     @Inject(CONFIG) private readonly config: AppConfig
   ) {}
 
   onApplicationBootstrap() {
     if (this.config.OUTBOX_POLL_MS > 0) this.timers.push(setInterval(() => void this.tick(), this.config.OUTBOX_POLL_MS))
-    if (this.config.SLA_SCAN_MS > 0) this.timers.push(setInterval(() => void this.scanSla().catch((e) => this.log.error(e)), this.config.SLA_SCAN_MS))
+    if (this.config.SLA_SCAN_MS > 0) {
+      const scan = () => void this.scan().catch((e) => this.log.error('Lỗi khi quét cảnh báo', e as Error))
+      scan()
+      this.timers.push(setInterval(scan, this.config.SLA_SCAN_MS))
+    }
   }
 
   onModuleDestroy() {
@@ -97,6 +102,12 @@ export class OutboxWorker implements OnApplicationBootstrap, OnModuleDestroy {
           case 'ApprovalRequested':
             notes.push({ channel: 'NOI_BO', message: `Đề nghị chờ quản lý duyệt: ${p.title}` })
             break
+          case 'AlertRaised':
+            notes.push({ channel: 'NOI_BO', message: `${p.code}: ${p.label}. ${p.detail}` })
+            break
+          case 'AlertEscalated':
+            notes.push({ channel: 'NOI_BO', message: `${p.code}: điều phối viên chuyển quản lý cảnh báo "${p.label}".` })
+            break
           default:
             this.log.warn(`Bỏ qua loại sự kiện chưa hỗ trợ: ${ev.type}`)
         }
@@ -135,26 +146,29 @@ export class OutboxWorker implements OnApplicationBootstrap, OnModuleDestroy {
     }
   }
 
-  // Quét định kỳ: phiếu sắp quá hạn (còn ≤ 4 giờ làm việc) hoặc đã quá hạn → cảnh báo nội bộ một lần cho mỗi hạn (FR-06, TC-039).
-  async scanSla(now = Date.now()): Promise<number> {
-    const [rows, holidays] = await Promise.all([
-      this.prisma.warrantyCase.findMany({ where: { status: { in: OPEN_STATUSES } }, include: { events: true } }),
-      this.prisma.holiday.findMany(),
-    ])
-    setHolidays(holidays.map((h) => h.date))
-    const data = rows
-      .map(M.caseFromRow)
-      .map((c) => ({ c, s: slaInfo(c, now) }))
-      .filter(({ s }) => s.kind === 'soon' || s.kind === 'overdue')
-      .map(({ c, s }) => ({
-        id: randomUUID(),
-        eventId: `sla:${c.id}:${s.kind}:${s.dueAt}`,
-        caseId: c.id,
-        channel: 'NOI_BO',
-        message: `${c.code}: ${s.kind === 'overdue' ? 'đã quá hạn xử lý' : 'sắp quá hạn xử lý'} (${s.label}).`,
-      }))
-    if (!data.length) return 0
-    const r = await this.prisma.notification.createMany({ data, skipDuplicates: true })
-    return r.count
+  // Quét định kỳ: sinh và tự đóng cảnh báo chậm trễ (BR-25, PARAM-04/09/15, TC-039), gửi lời nhắc báo giá cho khách (PARAM-18).
+  async scan(now = Date.now()) {
+    const reminders: { caseId: string; key: string; code: string; no: number }[] = []
+    const r = await this.store.execute({ openCases: true }, (db) => {
+      for (const c of db.cases) {
+        const d = dueReminder(c, now)
+        if (d) reminders.push({ caseId: c.id, code: c.code, ...d })
+      }
+      return C.scanAlerts(db, now)
+    })
+    // eventId duy nhất: quét lại không gửi trùng lời nhắc.
+    const sent = reminders.length
+      ? await this.prisma.notification.createMany({
+          data: reminders.map((x) => ({
+            id: randomUUID(),
+            eventId: x.key,
+            caseId: x.caseId,
+            channel: 'SMS',
+            message: `WOMS: Nhắc lần ${x.no} – phiếu ${x.code} đang chờ bạn trả lời báo giá. Tra cứu bằng mã phiếu và số điện thoại, hoặc liên hệ trung tâm.`,
+          })),
+          skipDuplicates: true,
+        })
+      : { count: 0 }
+    return { ...r, reminders: sent.count }
   }
 }

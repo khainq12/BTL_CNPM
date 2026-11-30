@@ -83,6 +83,7 @@ model WarrantyCase {
   device     Device      @relation(fields: [deviceId], references: [id])
   events     CaseEvent[]
   workOrder  WorkOrder?
+  alerts     Alert[]
 
   @@index([status])
   @@index([customerId])
@@ -174,6 +175,23 @@ model Complaint {
   data      Json
 
   @@map("complaints")
+}
+
+// Cảnh báo chậm trễ (BR-25). key duy nhất theo từng lần vi phạm: quét lại không sinh trùng.
+model Alert {
+  id       String       @id
+  key      String       @unique
+  kind     String
+  status   String
+  caseId   String       @map("case_id")
+  raisedAt DateTime     @map("raised_at") @db.Timestamptz(3)
+  // detail, dueAt, result, autoClosed, log
+  data     Json
+  case     WarrantyCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([caseId])
+  @@map("alerts")
 }
 
 model Holiday {

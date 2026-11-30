@@ -20,6 +20,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBanGiaoRouteImport } from './routes/_authenticated/ban-giao'
 import { Route as AuthenticatedBangDieuHanhRouteImport } from './routes/_authenticated/bang-dieu-hanh'
 import { Route as AuthenticatedCaNhanRouteImport } from './routes/_authenticated/ca-nhan'
+import { Route as AuthenticatedCanhBaoRouteImport } from './routes/_authenticated/canh-bao'
 import { Route as AuthenticatedDieuPhoiRouteImport } from './routes/_authenticated/dieu-phoi'
 import { Route as AuthenticatedKhieuNaiRouteImport } from './routes/_authenticated/khieu-nai'
 import { Route as AuthenticatedKiemDinhRouteImport } from './routes/_authenticated/kiem-dinh'
@@ -94,6 +95,11 @@ const AuthenticatedBangDieuHanhRoute =
 const AuthenticatedCaNhanRoute = AuthenticatedCaNhanRouteImport.update({
   id: '/ca-nhan',
   path: '/ca-nhan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCanhBaoRoute = AuthenticatedCanhBaoRouteImport.update({
+  id: '/canh-bao',
+  path: '/canh-bao',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDieuPhoiRoute = AuthenticatedDieuPhoiRouteImport.update({
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/ban-giao': typeof AuthenticatedBanGiaoRoute
   '/bang-dieu-hanh': typeof AuthenticatedBangDieuHanhRoute
   '/ca-nhan': typeof AuthenticatedCaNhanRoute
+  '/canh-bao': typeof AuthenticatedCanhBaoRoute
   '/dieu-phoi': typeof AuthenticatedDieuPhoiRoute
   '/khieu-nai': typeof AuthenticatedKhieuNaiRoute
   '/kiem-dinh': typeof AuthenticatedKiemDinhRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/ban-giao': typeof AuthenticatedBanGiaoRoute
   '/bang-dieu-hanh': typeof AuthenticatedBangDieuHanhRoute
   '/ca-nhan': typeof AuthenticatedCaNhanRoute
+  '/canh-bao': typeof AuthenticatedCanhBaoRoute
   '/dieu-phoi': typeof AuthenticatedDieuPhoiRoute
   '/khieu-nai': typeof AuthenticatedKhieuNaiRoute
   '/kiem-dinh': typeof AuthenticatedKiemDinhRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/_authenticated/ban-giao': typeof AuthenticatedBanGiaoRoute
   '/_authenticated/bang-dieu-hanh': typeof AuthenticatedBangDieuHanhRoute
   '/_authenticated/ca-nhan': typeof AuthenticatedCaNhanRoute
+  '/_authenticated/canh-bao': typeof AuthenticatedCanhBaoRoute
   '/_authenticated/dieu-phoi': typeof AuthenticatedDieuPhoiRoute
   '/_authenticated/khieu-nai': typeof AuthenticatedKhieuNaiRoute
   '/_authenticated/kiem-dinh': typeof AuthenticatedKiemDinhRoute
@@ -315,6 +324,7 @@ export interface FileRouteTypes {
     | '/ban-giao'
     | '/bang-dieu-hanh'
     | '/ca-nhan'
+    | '/canh-bao'
     | '/dieu-phoi'
     | '/khieu-nai'
     | '/kiem-dinh'
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/ban-giao'
     | '/bang-dieu-hanh'
     | '/ca-nhan'
+    | '/canh-bao'
     | '/dieu-phoi'
     | '/khieu-nai'
     | '/kiem-dinh'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ban-giao'
     | '/_authenticated/bang-dieu-hanh'
     | '/_authenticated/ca-nhan'
+    | '/_authenticated/canh-bao'
     | '/_authenticated/dieu-phoi'
     | '/_authenticated/khieu-nai'
     | '/_authenticated/kiem-dinh'
@@ -489,6 +501,13 @@ declare module '@tanstack/react-router' {
       path: '/ca-nhan'
       fullPath: '/ca-nhan'
       preLoaderRoute: typeof AuthenticatedCaNhanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/canh-bao': {
+      id: '/_authenticated/canh-bao'
+      path: '/canh-bao'
+      fullPath: '/canh-bao'
+      preLoaderRoute: typeof AuthenticatedCanhBaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dieu-phoi': {
@@ -638,6 +657,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBanGiaoRoute: typeof AuthenticatedBanGiaoRoute
   AuthenticatedBangDieuHanhRoute: typeof AuthenticatedBangDieuHanhRoute
   AuthenticatedCaNhanRoute: typeof AuthenticatedCaNhanRoute
+  AuthenticatedCanhBaoRoute: typeof AuthenticatedCanhBaoRoute
   AuthenticatedDieuPhoiRoute: typeof AuthenticatedDieuPhoiRoute
   AuthenticatedKhieuNaiRoute: typeof AuthenticatedKhieuNaiRoute
   AuthenticatedKiemDinhRoute: typeof AuthenticatedKiemDinhRoute
@@ -665,6 +685,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBanGiaoRoute: AuthenticatedBanGiaoRoute,
   AuthenticatedBangDieuHanhRoute: AuthenticatedBangDieuHanhRoute,
   AuthenticatedCaNhanRoute: AuthenticatedCaNhanRoute,
+  AuthenticatedCanhBaoRoute: AuthenticatedCanhBaoRoute,
   AuthenticatedDieuPhoiRoute: AuthenticatedDieuPhoiRoute,
   AuthenticatedKhieuNaiRoute: AuthenticatedKhieuNaiRoute,
   AuthenticatedKiemDinhRoute: AuthenticatedKiemDinhRoute,

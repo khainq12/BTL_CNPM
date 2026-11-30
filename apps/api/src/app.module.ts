@@ -13,6 +13,7 @@ import { CaseRepairController } from './modules/cases/repair.controller'
 import { CaseWarrantyController } from './modules/cases/warranty.controller'
 import { WorkspaceController } from './modules/workspace/workspace.controller'
 import { HealthController } from './modules/health/health.controller'
+import { AlertsController } from './modules/alerts/alerts.controller'
 import { ApprovalsController } from './modules/approvals/approvals.controller'
 import { ComplaintsController } from './modules/complaints/complaints.controller'
 import { InventoryController } from './modules/inventory/inventory.controller'
@@ -45,6 +46,7 @@ const config = loadConfig()
     InventoryController,
     ApprovalsController,
     ComplaintsController,
+    AlertsController,
     AdminController,
     PublicController,
   ],

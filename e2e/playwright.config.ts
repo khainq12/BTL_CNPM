@@ -48,7 +48,7 @@ export default defineConfig({
         NODE_ENV: 'test',
         JWT_SECRET: 'e2e-secret-at-least-16-chars',
         OUTBOX_POLL_MS: '500',
-        SLA_SCAN_MS: '0',
+        SLA_SCAN_MS: '60000',
         THROTTLE_DISABLED: '1',
         CORS_ORIGINS: 'http://localhost:4173,http://localhost:4174',
       },

@@ -45,6 +45,8 @@ export const {
   decideApproval,
   createComplaint,
   updateComplaint,
+  handleAlert,
+  escalateAlert,
   addHoliday,
   removeHoliday,
   fetchWorkspace,

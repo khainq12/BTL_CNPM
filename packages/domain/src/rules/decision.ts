@@ -48,13 +48,22 @@ export function applicableRules(f: RuleFacts): string[] {
 export const suggestRule = (warranty: WarrantyCheck | undefined, cause: CauseType | undefined, repairable: boolean | undefined) =>
   applicableRules({ warranty, cause, repairable })[0]
 
+// Hạn bảo hành sau sửa chữa của một phiếu: 6 tháng từ ngày bàn giao (PARAM-01). Trả máy không sửa thì không có.
+export function afterRepairWarrantyUntil(c: WarrantyCase): string | undefined {
+  if (c.status !== 'COMPLETED' || !c.handover || c.handover.withoutRepair) return undefined
+  const from = new Date(c.handover.at)
+  const end = new Date(from)
+  end.setUTCMonth(end.getUTCMonth() + PARAMS.warrantyAfterRepairMonths)
+  if (end.getUTCDate() !== from.getUTCDate()) end.setUTCDate(0) // 31/8 + 6 tháng là cuối tháng 2, không tràn sang tháng 3
+  return end.toISOString()
+}
+
 // Thiết bị còn bảo hành sau sửa chữa: đã có phiếu sửa xong, bàn giao chưa quá 6 tháng (PARAM-01).
 export function hasAfterRepairWarranty(cases: WarrantyCase[], c: Pick<WarrantyCase, 'id' | 'deviceId' | 'createdAt'>) {
   return cases.some((x) => {
-    if (x.id === c.id || x.deviceId !== c.deviceId || x.status !== 'COMPLETED' || !x.handover || x.handover.withoutRepair) return false
-    const end = new Date(x.handover.at)
-    end.setUTCMonth(end.getUTCMonth() + PARAMS.warrantyAfterRepairMonths)
-    return end.getTime() > Date.parse(c.createdAt) && Date.parse(x.handover.at) <= Date.parse(c.createdAt)
+    if (x.id === c.id || x.deviceId !== c.deviceId) return false
+    const end = afterRepairWarrantyUntil(x)
+    return !!end && Date.parse(end) > Date.parse(c.createdAt) && Date.parse(x.handover!.at) <= Date.parse(c.createdAt)
   })
 }
 

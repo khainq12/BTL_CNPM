@@ -1,4 +1,4 @@
-import type { Approval, AuditEntry, Complaint, Customer, Device, Holiday, Part, StockMove, User, WarrantyCase, WorkOrder } from '../model/types'
+import type { Alert, Approval, AuditEntry, Complaint, Customer, Device, Holiday, Part, StockMove, User, WarrantyCase, WorkOrder } from '../model/types'
 import * as seed from './seed'
 
 // Toàn bộ trạng thái nghiệp vụ mà các lệnh (commands/) đọc và ghi.
@@ -12,6 +12,7 @@ export type Db = {
   workOrders: WorkOrder[]
   approvals: Approval[]
   complaints: Complaint[]
+  alerts: Alert[]
   stockMoves: StockMove[]
   audit: AuditEntry[]
   holidays: Holiday[]
@@ -28,6 +29,7 @@ export const emptyDb = (): Db => ({
   workOrders: [],
   approvals: [],
   complaints: [],
+  alerts: [],
   stockMoves: [],
   audit: [],
   holidays: [],
@@ -46,6 +48,7 @@ export function createSeedDb(): Db {
     workOrders: seed.workOrders,
     approvals: seed.approvals,
     complaints: seed.complaints,
+    alerts: [],
     stockMoves: seed.stockMoves,
     audit: seed.audit,
     holidays: seed.holidays,

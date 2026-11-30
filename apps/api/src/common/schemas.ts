@@ -107,6 +107,7 @@ export const S = {
   decision: z.object({ approve: z.boolean(), note: text(), option: z.enum(['SUA_TIEP', 'TRA_MAY']).optional() }),
   complaint: z.object({ caseId: id, content: text() }),
   complaintUpdate: z.object({ status: z.enum(['DANG_XU_LY', 'CHUYEN_QUAN_LY', 'DA_GIAI_QUYET']), resolution: text() }),
+  alertNote: z.object({ note: text(1000) }),
   user: z.object({
     name: text(200),
     username: text(64),

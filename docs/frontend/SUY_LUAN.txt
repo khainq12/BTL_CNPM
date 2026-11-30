@@ -218,3 +218,19 @@ Khi nhóm chốt khác đi, sửa ở file cấu hình tương ứng (ghi trong 
 4.11. Thông báo SMS/email cho khách do hệ thống/TV7 làm, không có màn hình trong Staff Workspace.
 4.12. Giao diện ưu tiên máy tính; co giãn được trên máy tính bảng (NFR-05).
       Có chế độ sáng/tối theo hệ thống.
+
+
+5. CẢNH BÁO, NHẮC BÁO GIÁ, LỊCH SỬ THIẾT BỊ (bổ sung 30/11, từ phần của TV7)
+
+5.1. Tài liệu chưa ghi ai đóng cảnh báo. Đang làm: điều phối viên hoặc quản lý ghi kết quả; điều phối viên
+     được chuyển quản lý, đã chuyển thì chỉ quản lý đóng. Cần xác nhận: TV2, TV7.
+5.2. Cảnh báo "khách chưa trả lời báo giá" chỉ gửi CSKH (PARAM-04), không có nút chuyển quản lý. Cần xác nhận: TV2.
+5.3. Hết chậm thì cảnh báo tự đóng, ghi người đóng là "Hệ thống". Đã ghi kết quả thì cùng lần vi phạm đó
+     không báo lại. Cần xác nhận: TV7.
+5.4. Nhắc báo giá (PARAM-18): nếu hệ thống ngừng chạy qua cả hai mốc thì chỉ gửi lần nhắc gần nhất; từ 5 ngày
+     làm việc thì thôi nhắc, chuyển CSKH gọi. Áp dụng cả báo giá bổ sung khi đang sửa. Cần xác nhận: TV7.
+5.5. Lời nhắc mới là thông báo trên cổng khách hàng, chưa gửi SMS thật.
+5.6. Hạn bảo hành sau sửa hiện cho mọi phiếu đã sửa và bàn giao, kể cả lần sửa không thay linh kiện (bản gốc của
+     TV7 chỉ hiện khi có thay linh kiện; PARAM-01 ghi "công việc sửa chữa"). Cần xác nhận: TV2, TV7.
+5.7. Lịch sử trên cổng chỉ gồm phiếu của chính khách đang tra cứu. Máy đổi chủ thì chủ mới không thấy lần sửa của
+     chủ cũ (NFR-01). Cần xác nhận: TV2.

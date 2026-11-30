@@ -48,7 +48,7 @@ describe('Customer Portal (TV7)', () => {
     const c = sample()
     const own = db.cases.filter((x) => x.customerId === c.customerId).map((x) => x.code)
     expect(
-      publicHistory(db, c.customerId)
+      publicHistory(db, c)
         .map((x) => x.code)
         .sort()
     ).toEqual(own.sort())

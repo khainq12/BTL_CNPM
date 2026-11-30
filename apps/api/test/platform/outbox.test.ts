@@ -40,10 +40,10 @@ describe('Transactional Outbox (thiết kế Event Handler)', () => {
 
   it('TC-039 | quét SLA sinh cảnh báo nội bộ cho phiếu sắp/quá hạn, quét lại không lặp', async () => {
     const later = Date.now() + 30 * 24 * 3600_000
-    const first = await ctx.worker.scanSla(later)
-    expect(first).toBeGreaterThan(0)
-    expect(await ctx.worker.scanSla(later)).toBe(0)
+    expect((await ctx.worker.scan(later)).created).toBeGreaterThan(0)
+    expect(await ctx.worker.scan(later)).toEqual({ created: 0, closed: 0, reminders: 0 })
+    await ctx.worker.drain()
     const r = await as(ctx.http, 'quanly').get('/notifications/internal')
-    expect(r.body.some((n: { message: string }) => /quá hạn/.test(n.message))).toBe(true)
+    expect(r.body.some((n: { message: string }) => /quá hạn/i.test(n.message))).toBe(true)
   })
 })

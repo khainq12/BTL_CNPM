@@ -76,4 +76,5 @@ npm run test:e2e
 - Tên test bắt đầu bằng mã TC (nếu có): `TC-021 | ...`.
 - Commit **chỉ di chuyển file** tách riêng với commit **đổi logic**, để người review không bị lẫn.
 - `reference/` không sửa. Cần dùng ý tưởng ở đó thì viết lại vào `packages` hoặc `apps`.
-- Nhánh mới tạo từ `main`. Nhánh cũ có cấu trúc cũ, gộp thẳng sẽ xung đột.
+- Trước khi sửa tiếp trên nhánh cũ, đưa nhánh lên bản mới: `git fetch`, `git checkout <nhánh>`, `git merge --ff-only origin/main`. Nhánh nào chưa có commit mới thì lên thẳng, không xung đột.
+- Nếu đã sửa trên cấu trúc cũ: file bị tách (`actions.tsx`, `detail.tsx`, `rules.ts`, `commands.ts`) phải chép tay sang file mới. Git có thể gộp `rules.ts` **không báo lỗi nhưng vào sai file**.

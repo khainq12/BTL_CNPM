@@ -8,6 +8,6 @@ Code ở đây **không được build, không chạy kiểm thử và không tr
 | `tv5-nam-sql` | Nam | nhánh `Nam`, 27/11 | `apps/api/prisma`. Kho dữ liệu (DWH) và trigger chưa nối |
 | `tv7-tuong-anh` | Tường Anh | nhánh `TuongAnh`, 26/11 | `apps/portal`, `packages/domain/src/rules/sla.ts` |
 
-Bản của Tường Anh có ba chức năng **chưa** đưa vào phần đang chạy: lịch sử theo thiết bị, nhắc báo giá (PARAM-18), leo thang cảnh báo SLA.
+Bản của Tường Anh có phần **chưa** đưa đủ vào hệ thống đang chạy: linh kiện đã thay và hạn bảo hành sau sửa trên cổng khách (StRS-04), nhắc báo giá (PARAM-18, PARAM-04), xử lý và leo thang cảnh báo (BR-25), cảnh báo chờ linh kiện (PARAM-15).
 
 Lưu ý: `tv4-dat-backend` có khóa JWT dự phòng viết sẵn trong code và mật khẩu mẫu đơn giản. Không dùng bản này để triển khai khi chưa sửa.

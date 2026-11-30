@@ -9,7 +9,7 @@ Theo The Practical Test Pyramid (Fowler):
 
 | Tầng | Công cụ | Kiểm cái gì | Chạy ở |
 | --- | --- | --- | --- |
-| Unit nghiệp vụ (100) | Vitest | Từng quy tắc BR/C/PARAM trên lệnh thật của `packages/domain`: bắt buộc nhập, ngưỡng duyệt, D1–D10, kho, QC, sửa lại, đổi phương án, SLA giờ làm việc, phân quyền xem, dữ liệu công khai | `packages/domain/test` |
+| Unit nghiệp vụ (103) | Vitest | Từng quy tắc BR/C/PARAM trên lệnh thật của `packages/domain`: bắt buộc nhập, ngưỡng duyệt, D1–D10, kho, QC, sửa lại, đổi phương án, SLA giờ làm việc, phân quyền xem, dữ liệu công khai | `packages/domain/test` |
 | Component (44) | Vitest browser + Playwright | Khung giao diện có sẵn từ template shadcn-admin; **không** kiểm màn hình nghiệp vụ (màn hình nghiệp vụ do E2E kiểm) | `apps/staff-web/src/**/*.test.tsx` |
 | Unit portal (7) | Vitest | Gọi API công khai, OTP, chống gửi trùng, thông báo lỗi, định dạng | `apps/portal/src/portal.test.ts` |
 | Tích hợp API (47) | Vitest + Supertest, PostgreSQL thật | JWT, RBAC 403, 409 version, chống gửi trùng, chạy song song, outbox, portal, kiểm tra đầu vào, chống ghi đè trường hệ thống, giới hạn đăng nhập 429, kết luận sai bảng D1–D10 bị từ chối. Chạy trên **bản build** (`dist/`) như khi triển khai | `apps/api/test` |
@@ -28,7 +28,7 @@ Theo The Practical Test Pyramid (Fowler):
   - `reports/WOMS_QA_Ket_qua_tu_dong.xlsx`: file của QA thêm sheet `Auto_<ngày>`, các sheet cũ giữ nguyên;
   - trên CI: tóm tắt nằm ở Summary của mỗi lần chạy, các file trên ở artifact `test-report`.
 
-Kết quả 30/11/2026 (chạy trên máy): **228/228 test tự động đạt.** Bộ 58 TC:
+Kết quả 30/11/2026 (chạy trên máy): **231/231 test tự động đạt.** Bộ 58 TC:
 
 | Kết quả | Số TC | TC |
 | --- | ---: | --- |
@@ -68,7 +68,7 @@ Kiểm thử từ chối chạy trên CSDL không có chữ "test"/"ci" trong t�
 
 | Thực hành | Áp dụng ở WOMS | Nguồn |
 | --- | --- | --- |
-| Kim tự tháp kiểm thử, nhiều test tầng thấp | 100 unit nghiệp vụ / 47 API / 30 E2E | [The Practical Test Pyramid – Martin Fowler](https://martinfowler.com/articles/practical-test-pyramid.html) |
+| Kim tự tháp kiểm thử, nhiều test tầng thấp | 103 unit nghiệp vụ / 47 API / 30 E2E | [The Practical Test Pyramid – Martin Fowler](https://martinfowler.com/articles/practical-test-pyramid.html) |
 | PostgreSQL làm service container trong GitHub Actions, healthcheck `pg_isready` | job `api`, `e2e` | [GitHub Docs – Creating PostgreSQL service containers](https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers) |
 | Kiểm thử e2e NestJS bằng Supertest trên toàn bộ AppModule | `apps/api/test` (dùng bản build) | [NestJS – Testing](https://docs.nestjs.com/fundamentals/testing) |
 | Playwright: trace/video khi lỗi, retry chỉ trên CI, `forbidOnly`, báo cáo HTML + JUnit, Page Object | `e2e/playwright.config.ts`, `e2e/support/pages.ts` | [Playwright – Best Practices](https://playwright.dev/docs/best-practices), [Playwright – CI](https://playwright.dev/docs/ci) |

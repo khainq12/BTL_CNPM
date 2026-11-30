@@ -62,3 +62,52 @@ describe('Kiểm tra dữ liệu biên bản chẩn đoán và phương án', ()
     expect(ap.status).toBe('CHO_DUYET')
   })
 })
+
+describe('Khách từ chối báo giá bổ sung khi đang sửa (BR-09, BR-12)', () => {
+  // Đang sửa, đã cấp 1 linh kiện p1, đã gửi báo giá bổ sung cho khách.
+  const waiting = () => {
+    const f = new Flow(db).toEligibility({ parts: [{ partId: 'p1', qty: 1 }] }).free()
+    f.reserve().assignRepair().issue().start()
+    C.proposePlanChange(db, user(db, 'ktv.an'), f.c.id, f.v, {
+      finding: 'Hỏng thêm quạt',
+      newPlan: 'Thay quạt',
+      addTasks: [],
+      addParts: [],
+      extraLabor: 100_000,
+    })
+    C.reviewPlanChange(db, user(db, 'cskh'), f.c.id, f.v, {
+      result: 'CO_PHI',
+      note: 'Ngoài phạm vi bảo hành',
+      quote: { items: [], labor: 100_000 },
+    })
+    return f
+  }
+  const refuse = (f: Flow, next: 'TIEP_TUC' | 'TRA_MAY') =>
+    C.respondPlanChange(db, user(db, 'cskh'), f.c.id, f.v, { accepted: false, method: 'DIEN_THOAI', note: 'Khách không đồng ý', next })
+
+  it('tiếp tục phương án cũ: phiếu vẫn đang sửa, hết tạm dừng hạn', () => {
+    const f = waiting()
+    refuse(f, 'TIEP_TUC')
+    expect(f.case.status).toBe('IN_REPAIR')
+    expect(f.case.sla.pauses.every((p) => p.end)).toBe(true)
+    expect(f.case.quotes.at(-1)!.status).toBe('KHACH_TU_CHOI')
+  })
+
+  it('AT-06 | dừng sửa: chờ trả máy, linh kiện đã cấp chuyển sang chờ trả kho, bàn giao không sửa được', () => {
+    const f = waiting()
+    refuse(f, 'TRA_MAY')
+    expect(f.case.status).toBe('RETURN_PENDING')
+    const line = f.wo.parts.find((p) => p.partId === 'p1')!
+    expect(line).toMatchObject({ reserved: 0, used: 0, returnPending: 1 })
+    fails(() => f.handover(), 422)
+    C.confirmReturn(db, user(db, 'cskh'), f.c.id, f.v, { text: 'Khách không đồng ý chi phí phát sinh', feeAgreed: true })
+    f.handover()
+    expect(f.case).toMatchObject({ status: 'COMPLETED', handover: { withoutRepair: true } })
+  })
+
+  it('chỉ CSKH ghi được phản hồi của khách', () => {
+    const f = waiting()
+    fails(() => C.respondPlanChange(db, user(db, 'ktv.an'), f.c.id, f.v, { accepted: false, method: 'DIEN_THOAI', note: '', next: 'TRA_MAY' }), 403)
+    expect(f.case.status).toBe('IN_REPAIR')
+  })
+})

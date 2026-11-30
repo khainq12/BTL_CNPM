@@ -3,8 +3,8 @@ import * as C from '../src/commands'
 import type { Db } from '../src/db'
 import { ApiError } from '../src/errors'
 import { PARAMS } from '../src/params'
-import { suggestRule } from '../src/rules'
-import { TRANSITIONS } from '../src/statuses'
+import { applicableRules, DECISION_RULES, suggestRule } from '../src/rules'
+import { isTransition, TRANSITIONS } from '../src/statuses'
 import { Flow, intakeInput, newDb, user } from './flow'
 
 // Kiểm thử quy tắc nghiệp vụ trên lệnh thật (@woms/domain/commands). Tên test gắn mã TC trong bộ 58 TC của nhóm QA (Hoài)
@@ -118,8 +118,8 @@ describe('Điều kiện bảo hành và báo giá (FR-02)', () => {
   it('TC-012 | lưu phiên bản chính sách và mã quy tắc của quyết định; bắt buộc ghi lý do (BR-05)', () => {
     const f = new Flow(db).toEligibility()
     fails(() => C.decideEligibility(db, user(db, 'cskh'), f.c.id, f.v, { decision: 'MIEN_PHI', ruleCode: 'D1', reason: '  ' }), 422, /lý do/)
-    f.free('D9')
-    expect(f.case.eligibility).toMatchObject({ ruleCode: 'D9', policyCode: 'BH-TC-2026', by: 'u-cskh' })
+    f.free('D1')
+    expect(f.case.eligibility).toMatchObject({ ruleCode: 'D1', policyCode: 'BH-TC-2026', by: 'u-cskh' })
   })
 
   it('TC-014 | khách từ chối báo giá: chuyển chuẩn bị trả không sửa (EX-10)', () => {
@@ -179,6 +179,173 @@ describe('Điều kiện bảo hành và báo giá (FR-02)', () => {
     expect(f.case.status).toBe('WAITING_INFORMATION')
     C.infoSupplied(db, user(db, 'cskh'), f.c.id, f.v, 'Đã nhận hóa đơn')
     expect(f.case.status).toBe('PRECHECK')
+  })
+})
+
+// Mã quy tắc phải khớp dữ liệu phiếu và kết luận phải khớp mã quy tắc (bảng 5.2, BR-05, BR-06).
+describe('Đối chiếu bảng quyết định D1–D10 khi kết luận', () => {
+  const decide = (f: Flow, decision: 'MIEN_PHI' | 'CO_PHI' | 'NGOAI_LE' | 'KHONG_SUA', ruleCode: string) =>
+    C.decideEligibility(db, user(db, 'cskh'), f.c.id, f.v, {
+      decision,
+      ruleCode,
+      reason: 'Kiểm thử',
+      quote: decision === 'CO_PHI' ? { items: [], labor: 100_000 } : undefined,
+    })
+
+  it.each([
+    ['CON_HAN', 'PHAN_CUNG', 'D1', 'MIEN_PHI'],
+    ['HET_HAN', 'PHAN_CUNG', 'D3', 'CO_PHI'],
+    ['CON_HAN', 'NUOC_ROI_VO', 'D4', 'CO_PHI'],
+    ['CON_HAN', 'TU_THAO_LAP', 'D5', 'CO_PHI'],
+    ['HET_HAN', 'PHAN_CUNG', 'D8', 'CO_PHI'],
+    ['CON_HAN', 'PHAN_MEM', 'D9', 'MIEN_PHI'],
+  ] as const)('sơ bộ %s, nguyên nhân %s: %s → %s được chấp nhận', (warranty, causeType, rule, decision) => {
+    const f = new Flow(db).precheck(warranty).assignDiagnosis().diagnose({ causeType })
+    decide(f, decision, rule)
+    expect(f.case.eligibility).toMatchObject({ ruleCode: rule, decision })
+  })
+
+  it.each([
+    ['hết hạn, vào nước mà kết luận miễn phí theo D1', 'HET_HAN', 'NUOC_ROI_VO', 'MIEN_PHI', 'D1', /không khớp kết quả/],
+    ['hết hạn, vào nước mà kết luận miễn phí theo D3', 'HET_HAN', 'NUOC_ROI_VO', 'MIEN_PHI', 'D3', /không khớp quy tắc D3/],
+    ['còn hạn nhưng vào nước mà miễn phí theo D4', 'CON_HAN', 'NUOC_ROI_VO', 'MIEN_PHI', 'D4', /không khớp quy tắc D4/],
+    ['mã quy tắc không tồn tại', 'CON_HAN', 'PHAN_CUNG', 'MIEN_PHI', 'D99', /không có trong bảng/],
+    ['mã quy tắc rỗng', 'CON_HAN', 'PHAN_CUNG', 'MIEN_PHI', '', /không có trong bảng/],
+    ['chưa đủ thông tin mà kết luận miễn phí (D6)', 'CHUA_DU_THONG_TIN', 'PHAN_CUNG', 'MIEN_PHI', 'D6', /D6/],
+    ['chưa rõ nguyên nhân mà kết luận có phí (D7)', 'CON_HAN', 'CHUA_XAC_DINH', 'CO_PHI', 'D7', /D7/],
+    ['không có lần sửa trước mà dùng D2', 'CON_HAN', 'PHAN_CUNG', 'MIEN_PHI', 'D2', /không khớp kết quả/],
+  ] as const)('từ chối: %s', (_name, warranty, causeType, decision, rule, msg) => {
+    const f = new Flow(db).precheck(warranty).assignDiagnosis().diagnose({ causeType })
+    fails(() => decide(f, decision, rule), 422, msg)
+    expect(f.case.status).toBe('ELIGIBILITY_REVIEW')
+    expect(f.case.workOrderId).toBeUndefined()
+  })
+
+  it('ngoại lệ: chỉ được miễn phí sau khi quản lý duyệt; bị từ chối thì không được miễn phí', () => {
+    const ask = (approve: boolean) => {
+      const f = new Flow(db, intakeInput({ customer: { name: 'A', phone: approve ? '0911000003' : '0911000004' } }))
+        .precheck('HET_HAN')
+        .assignDiagnosis()
+        .diagnose()
+      decide(f, 'NGOAI_LE', 'D3')
+      const ap = db.approvals.find((a) => a.id === f.case.pendingApprovalId)!
+      C.decideApproval(db, user(db, 'quanly'), ap.id, { approve, note: 'Đã xem' })
+      return f
+    }
+    const ok = ask(true)
+    decide(ok, 'MIEN_PHI', 'D3')
+    expect(ok.case.workOrderId).toBeTruthy()
+    const no = ask(false)
+    fails(() => decide(no, 'MIEN_PHI', 'D3'), 422, /ngoại lệ/)
+  })
+
+  it('D2 | máy sửa xong chưa quá 6 tháng thì được bảo hành sau sửa chữa (PARAM-01); quá 6 tháng thì không', () => {
+    const first = new Flow(db).toTesting().qc(true).handover()
+    const device = db.devices.find((d) => d.id === first.case.deviceId)!
+    const again = () => new Flow(db, intakeInput({ device: { kind: 'laptop', brand: device.brand, model: device.model, serial: device.serial } }))
+    const f = again().precheck('HET_HAN').assignDiagnosis().diagnose()
+    decide(f, 'MIEN_PHI', 'D2')
+    expect(f.case.eligibility).toMatchObject({ ruleCode: 'D2', decision: 'MIEN_PHI' })
+    first.case.handover!.at = new Date(Date.now() - 200 * 86400_000).toISOString()
+    const g = again().precheck('HET_HAN').assignDiagnosis().diagnose()
+    fails(() => decide(g, 'MIEN_PHI', 'D2'), 422, /không khớp/)
+  })
+
+  it('D6 | bổ sung kết quả sơ bộ ngay ở bước xét rồi mới kết luận được; kết luận cũ bị xóa', () => {
+    const f = new Flow(db).precheck('CHUA_DU_THONG_TIN').assignDiagnosis().diagnose()
+    fails(() => C.savePrecheck(db, user(db, 'cskh'), f.c.id, f.v, { warranty: 'CON_HAN', note: ' ' }), 422, /thông tin vừa bổ sung/)
+    C.savePrecheck(db, user(db, 'cskh'), f.c.id, f.v, { warranty: 'CON_HAN', note: 'Khách gửi hóa đơn' })
+    expect(f.case.status).toBe('ELIGIBILITY_REVIEW')
+    decide(f, 'MIEN_PHI', 'D1')
+    expect(f.case.workOrderId).toBeTruthy()
+  })
+
+  it('D7 TC-028 | chưa rõ nguyên nhân thì KTV kiểm tra tiếp, nộp lại biên bản; biên bản cũ được giữ', () => {
+    const f = new Flow(db).precheck().assignDiagnosis().diagnose({ causeType: 'CHUA_XAC_DINH', cause: 'Chưa rõ' })
+    expect(suggestRule('CON_HAN', 'CHUA_XAC_DINH', true)).toBe('D7')
+    fails(() => f.diagnose({ cause: 'x' }, 'ktv.binh'), 403)
+    f.diagnose({ cause: 'Hỏng IC nguồn' })
+    expect(f.case.diagnosis).toMatchObject({ cause: 'Hỏng IC nguồn', causeType: 'PHAN_CUNG' })
+    expect(f.case.diagnosisHistory).toHaveLength(1)
+    expect(f.case.diagnosisHistory![0]).toMatchObject({ cause: 'Chưa rõ', by: 'u-ktv1', replacedAt: expect.any(String) })
+    fails(() => f.diagnose({ cause: 'sửa lần nữa' }), 422, /chưa xác định/)
+    decide(f, 'MIEN_PHI', 'D1')
+  })
+
+  it('bảng quyết định có đủ 10 mã, mỗi mã đều dùng được trong ít nhất một tình huống', () => {
+    const seen = new Set<string>()
+    for (const warranty of ['CON_HAN', 'HET_HAN', 'CHUA_DU_THONG_TIN'] as const)
+      for (const cause of ['PHAN_CUNG', 'PHAN_MEM', 'NUOC_ROI_VO', 'TU_THAO_LAP', 'CHUA_XAC_DINH'] as const)
+        for (const repairable of [true, false])
+          for (const afterRepair of [true, false]) applicableRules({ warranty, cause, repairable, afterRepair }).forEach((r) => seen.add(r))
+    expect([...seen].sort()).toEqual(DECISION_RULES.map((r) => r.code).sort())
+  })
+})
+
+describe('Kiểm tra dữ liệu biên bản chẩn đoán và phương án', () => {
+  it.each([
+    ['số lượng âm', { parts: [{ partId: 'p1', qty: -5 }] }, /số nguyên/],
+    ['số lượng lẻ', { parts: [{ partId: 'p1', qty: 1.5 }] }, /số nguyên/],
+    ['số lượng 0', { parts: [{ partId: 'p1', qty: 0 }] }, /số nguyên/],
+    ['linh kiện không tồn tại', { parts: [{ partId: 'khong-co', qty: 1 }] }, /danh mục kho/],
+    [
+      'linh kiện khai hai dòng',
+      {
+        parts: [
+          { partId: 'p1', qty: 1 },
+          { partId: 'p1', qty: 1 },
+        ],
+      },
+      /một dòng/,
+    ],
+    ['tiền công âm', { laborEstimate: -100_000 }, /Tiền công/],
+    ['công việc không tên', { tasks: [{ title: '  ', minutes: 10 }] }, /Tên công việc/],
+    ['thời gian âm', { tasks: [{ title: 'Thay pin', minutes: -1 }] }, /Thời gian/],
+    ['nguyên nhân trống', { cause: ' \u200b ' }, /nguyên nhân/],
+  ])('từ chối biên bản có %s', (_name, over, msg) => {
+    const f = new Flow(db).precheck().assignDiagnosis()
+    fails(() => f.diagnose(over as never), 422, msg)
+    expect(f.case.diagnosis).toBeUndefined()
+  })
+
+  it('BR-12 | đề xuất đổi phương án cũng kiểm số lượng, linh kiện và tiền công', () => {
+    const f = new Flow(db).toEligibility().free().assignRepair().start()
+    const base = { finding: 'a', newPlan: 'b', addTasks: [], addParts: [], extraLabor: 0 }
+    for (const over of [
+      { addParts: [{ partId: 'p1', qty: 0.5 }] },
+      { addParts: [{ partId: 'x', qty: 1 }] },
+      { extraLabor: -1 },
+      { addTasks: [{ title: '', minutes: 1 }] },
+    ])
+      fails(() => C.proposePlanChange(db, user(db, 'ktv.an'), f.c.id, f.v, { ...base, ...over }), 422)
+  })
+
+  it('BR-30 | đề nghị hủy phiếu phải ghi lý do', () => {
+    const f = new Flow(db)
+    fails(() => C.requestCancel(db, user(db, 'tiepnhan'), f.c.id, f.v, '  '), 422, /lý do hủy/)
+  })
+
+  it('BR-18 | không điều chỉnh tồn xuống dưới số đang giữ cho lệnh sửa chữa', () => {
+    const p3 = db.parts.find((p) => p.id === 'p3')!
+    expect(p3.reserved).toBeGreaterThan(0)
+    C.requestAdjust(db, user(db, 'kho'), 'p3', 0, 'Đếm lại')
+    const ap = db.approvals[0]
+    fails(() => C.decideApproval(db, user(db, 'quanly'), ap.id, { approve: true, note: '' }), 422, /đang giữ/)
+    expect(ap.status).toBe('CHO_DUYET')
+  })
+})
+
+describe('Bảng chuyển trạng thái 6.2', () => {
+  it('có đúng 29 bước; không có bước nào rời khỏi phiếu đã đóng', () => {
+    expect(TRANSITIONS).toHaveLength(29)
+    expect(TRANSITIONS.some((t) => t.from === 'COMPLETED' || t.from === 'CANCELLED')).toBe(false)
+  })
+
+  it('mọi bước chuyển thực tế trên luồng chính đều có trong bảng', () => {
+    const f = new Flow(db).toTesting().qc(false, 'lỗi').start().doTasks().finish().qc(true).handover()
+    const moves = f.case.events.filter((e) => e.from && e.to)
+    expect(moves.length).toBeGreaterThan(9)
+    for (const e of moves) expect(isTransition(e.from!, e.to!), `${e.from} → ${e.to}`).toBe(true)
   })
 })
 
@@ -387,6 +554,7 @@ describe('Nhật ký và hủy phiếu (FR-07)', () => {
       'PRECHECK',
       'DIAGNOSING',
       'ELIGIBILITY_REVIEW',
+      'WO_CREATED',
       'READY_TO_REPAIR',
       'ASSIGNED',
       'IN_REPAIR',

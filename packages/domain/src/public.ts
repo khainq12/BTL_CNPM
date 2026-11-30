@@ -69,7 +69,7 @@ export type PublicCase = {
 
 const norm = (s: string) => String(s ?? '').replace(/\D/g, '')
 
-// Cần cả mã phiếu và số điện thoại. Sai mã hay sai số đều cho cùng kết quả để không lộ phiếu có tồn tại không (BR-11).
+// Cần cả mã phiếu và số điện thoại. Sai mã hay sai số đều cho cùng kết quả để không lộ phiếu có tồn tại không.
 export function findPublicCase(db: Pick<Db, 'cases' | 'customers'>, code: string, phone: string) {
   const c = db.cases.find(
     (x) =>

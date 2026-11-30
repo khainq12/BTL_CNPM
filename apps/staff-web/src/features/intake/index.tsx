@@ -177,7 +177,7 @@ function Intake() {
         className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start'
       >
         <div className='grid gap-6'>
-          <Section title='Khách hàng' description='Tìm theo số điện thoại. Không tra cứu khách chỉ bằng serial (BR-11).'>
+          <Section title='Khách hàng' description='Tìm theo số điện thoại. Không tra cứu khách chỉ bằng serial.'>
             <div className='grid gap-4'>
               <Field label='Số điện thoại' required error={show(errs.phone)} className='w-full max-w-sm'>
                 {(id, d, invalid) => (

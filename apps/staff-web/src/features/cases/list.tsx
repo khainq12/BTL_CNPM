@@ -37,7 +37,7 @@ function List() {
       .filter((c) => {
         if (!term) return true
         const cu = db.customers.find((x) => x.id === c.customerId)!
-        // BR-11: tìm theo mã phiếu, SĐT, tên khách. Không tìm theo serial.
+        // Tìm theo mã phiếu, SĐT, tên khách. Không tìm theo serial (tránh dùng serial để xem thông tin khách khác).
         return c.code.toLowerCase().includes(term) || cu.phone.includes(term) || cu.name.toLowerCase().replace(/\s/g, '').includes(term)
       })
       .filter((c) => !sla || slaInfo(c).kind === sla)

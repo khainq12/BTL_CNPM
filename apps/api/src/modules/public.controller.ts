@@ -15,7 +15,7 @@ type B<K extends keyof typeof S> = z.infer<(typeof S)[K]>
 
 const NOT_FOUND = 'Không tìm thấy phiếu phù hợp. Kiểm tra lại mã phiếu và số điện thoại.'
 
-// Customer Portal (TV7). Không cần đăng nhập; mọi tra cứu phải có cả mã phiếu và số điện thoại (BR-11),
+// Customer Portal (TV7). Không cần đăng nhập; mọi tra cứu phải có cả mã phiếu và số điện thoại,
 // giới hạn số lần gọi theo IP (UC-16), chỉ trả dữ liệu công khai (TC-047, TC-048, TC-054).
 @ApiTags('public (customer portal)')
 @Public()

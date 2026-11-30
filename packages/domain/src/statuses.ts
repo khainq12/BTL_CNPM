@@ -60,8 +60,16 @@ export const TRANSITIONS: { from: CaseStatus; to: CaseStatus; roles: Role[] | 'H
   { from: 'RECEIVED', to: 'CANCELLED', roles: ['QL'], when: 'Hủy hợp lệ (quản lý duyệt)' },
 ]
 
+// Bước chuyển chưa có trong bảng 6.2 nhưng BR-12 cần: khách từ chối chi phí phát sinh khi đang sửa thì dừng, trả máy.
+// Chờ TV5 xác nhận để đưa vào bảng 6.2.
+export const EXTRA_TRANSITIONS: typeof TRANSITIONS = [
+  { from: 'IN_REPAIR', to: 'RETURN_PENDING', roles: ['CSKH'], when: 'Khách từ chối đổi phương án, dừng sửa (BR-12)' },
+]
+
+export const isTransition = (from: CaseStatus, to: CaseStatus) => [...TRANSITIONS, ...EXTRA_TRANSITIONS].some((t) => t.from === from && t.to === to)
+
 export function canTransition(from: CaseStatus, to: CaseStatus, role: Role) {
-  return TRANSITIONS.some((t) => t.from === from && t.to === to && t.roles !== 'HE_THONG' && t.roles.includes(role))
+  return [...TRANSITIONS, ...EXTRA_TRANSITIONS].some((t) => t.from === from && t.to === to && t.roles !== 'HE_THONG' && t.roles.includes(role))
 }
 
 // Thứ tự hiển thị thanh tiến trình trên chi tiết phiếu.

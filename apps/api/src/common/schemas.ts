@@ -11,7 +11,7 @@ export const photo = z.object({ name: z.string().max(200), src: z.string().max(3
 const photos = z.array(photo).max(10).default([])
 const quote = z.object({ items: z.array(z.object({ label: z.string().max(200), qty: z.number(), unitPrice: money })).max(50), labor: money })
 const task = z.object({ title: z.string().max(300), minutes: z.number().int().min(0).max(100_000) })
-const partLine = z.object({ partId: id, qty: z.number() })
+const partLine = z.object({ partId: id, qty: z.number().finite() })
 
 export const S = {
   login: z.object({ username: req(64), password: req(200) }),

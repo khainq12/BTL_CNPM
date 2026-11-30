@@ -168,6 +168,14 @@ export class StateStore {
     const customers = await tx.customer.findMany({ where: { OR: [...or, { id: { in: [...customerIds] } }] } })
     db.customers = customers.map(M.customerFromRow)
     db.devices = devices.map(M.deviceFromRow)
+    // Phiếu đã hoàn tất của cùng thiết bị: cần để xét bảo hành sau sửa chữa (D2, PARAM-01).
+    if (s.caseId && deviceIds.size) {
+      const past = await tx.warrantyCase.findMany({
+        where: { deviceId: { in: [...deviceIds] }, status: 'COMPLETED', id: { notIn: ids } },
+        include: { events: true },
+      })
+      db.cases.push(...past.map(M.caseFromRow))
+    }
     return db
   }
 

@@ -1,9 +1,9 @@
 import { PARAMS } from './params'
 import { availableQty, missingQty, purchaseOpenQty, toOrderQty } from './parts'
 import { currentPlan, openChange } from './plan-change'
-import { QC_CHECKLIST } from './rules'
+import { allowedDecisions, applicableRules, DECISION_RULES, QC_CHECKLIST, ruleFacts } from './rules'
 import { openPause, vnToday } from './sla'
-import { CASE_STATUS } from './statuses'
+import { CASE_STATUS, isTransition } from './statuses'
 import type {
   Approval,
   ApprovalType,
@@ -56,23 +56,31 @@ function findWo(db: Db, id?: string) {
 }
 
 // Mọi thay đổi trên phiếu đi qua đây: kiểm tra phiên bản (EX-14), tăng version, ghi lịch sử và audit (BR-28).
-function onCase(
-  db: Db,
-  user: User,
-  caseId: string,
-  version: number,
-  action: string,
-  fn: (c: WarrantyCase, db: Db) => { to?: CaseStatus; note?: string } | void
-) {
+function onCase(db: Db, user: User, caseId: string, version: number, action: string, fn: (c: WarrantyCase, db: Db) => StepResult) {
   const c = findCase(db, caseId)
   if (c.version !== version) throw new ApiError(409, `Phiếu ${c.code} vừa được người khác cập nhật. Tải lại để xem thay đổi mới nhất trước khi thao tác tiếp.`)
   const from = c.status
   const r = fn(c, db) || {}
-  if (r.to) c.status = r.to
+  if (r.to) setStatus(c, r.to)
   c.version += 1
   c.events.push({ at: now(), by: user.id, action, from: r.to ? from : undefined, to: r.to, note: r.note })
   audit(db, user.id, 'PHIEU', c.code, action, r.to ? `${CASE_STATUS[from].label} → ${CASE_STATUS[r.to].label}${r.note ? ` · ${r.note}` : ''}` : r.note)
+  if (r.next) {
+    const mid = c.status
+    setStatus(c, r.next.to)
+    c.events.push({ at: now(), by: user.id, action: r.next.action, from: mid, to: r.next.to })
+    audit(db, user.id, 'PHIEU', c.code, r.next.action, `${CASE_STATUS[mid].label} → ${CASE_STATUS[r.next.to].label}`)
+  }
   return c
+}
+
+// Kết quả một lệnh: chuyển sang trạng thái nào; "next" là bước hệ thống tự đi tiếp (vẫn phải có trong bảng 6.2).
+type StepResult = { to?: CaseStatus; note?: string; next?: { to: CaseStatus; action: string } } | void
+
+// Chỗ duy nhất đổi trạng thái phiếu: chỉ nhận bước chuyển có trong bảng 6.2 (statuses.ts).
+function setStatus(c: WarrantyCase, to: CaseStatus) {
+  if (!isTransition(c.status, to)) throw new ApiError(422, `Không được chuyển từ "${CASE_STATUS[c.status].label}" sang "${CASE_STATUS[to].label}".`)
+  c.status = to
 }
 
 function expectStatus(c: WarrantyCase, ...s: CaseStatus[]) {
@@ -338,9 +346,11 @@ export function requestCancel(db: Db, user: User, id: string, v: number, reason:
   return onCase(db, user, id, v, 'Đề nghị hủy phiếu', (c, db) => {
     expectStatus(c, 'RECEIVED')
     if (c.pendingApprovalId) throw new ApiError(422, 'Phiếu đang có đề nghị chờ quản lý duyệt.')
-    const ap = newApproval(db, user, 'HUY_HO_SO', { caseId: c.id, title: `Hủy phiếu ${c.code}`, detail: reason })
+    const text = clean(reason ?? '')
+    if (!text) throw new ApiError(422, 'Ghi lý do hủy (BR-30).')
+    const ap = newApproval(db, user, 'HUY_HO_SO', { caseId: c.id, title: `Hủy phiếu ${c.code}`, detail: text })
     c.pendingApprovalId = ap.id
-    return { note: reason }
+    return { note: text }
   })
 }
 
@@ -349,7 +359,13 @@ export function requestCancel(db: Db, user: User, id: string, v: number, reason:
 export function savePrecheck(db: Db, user: User, id: string, v: number, d: { warranty: WarrantyCheck; note: string }) {
   need(user, ['CSKH'])
   return onCase(db, user, id, v, 'Ghi kết quả kiểm tra sơ bộ', (c) => {
-    expectStatus(c, 'RECEIVED', 'PRECHECK')
+    expectStatus(c, 'RECEIVED', 'PRECHECK', 'ELIGIBILITY_REVIEW')
+    if (c.status === 'ELIGIBILITY_REVIEW') {
+      // D6: chưa đủ thông tin thì bổ sung kết quả đối chiếu rồi mới kết luận (BR-06).
+      if (c.precheck?.warranty !== 'CHUA_DU_THONG_TIN') throw new ApiError(422, 'Chỉ cập nhật kiểm tra sơ bộ khi phiếu chưa đủ thông tin (D6).')
+      if (!clean(d.note ?? '')) throw new ApiError(422, 'Ghi thông tin vừa bổ sung.')
+      resetConclusion(c)
+    }
     c.precheck = { ...d, by: user.id, at: now() }
     return { to: c.status === 'RECEIVED' ? 'PRECHECK' : undefined, note: d.note }
   })
@@ -359,8 +375,10 @@ export function requestInfo(db: Db, user: User, id: string, v: number, reason: s
   need(user, ['CSKH'])
   return onCase(db, user, id, v, 'Yêu cầu khách bổ sung thông tin', (c) => {
     expectStatus(c, 'PRECHECK')
-    c.infoRequest = reason
-    return { to: 'WAITING_INFORMATION', note: reason }
+    const text = clean(reason ?? '')
+    if (!text) throw new ApiError(422, 'Ghi thông tin khách cần bổ sung.')
+    c.infoRequest = text
+    return { to: 'WAITING_INFORMATION', note: text }
   })
 }
 
@@ -413,15 +431,43 @@ export function assignRepair(db: Db, user: User, caseId: string, v: number, tech
 
 // ---------- Kỹ thuật viên ----------
 
+// Công việc, linh kiện, tiền công của phương án sửa. Số âm, số lẻ hoặc linh kiện lạ làm sai báo giá và tồn kho.
+function validatePlan(db: Db, d: { tasks: { title: string; minutes: number }[]; parts: { partId: string; qty: number }[]; labor: number }) {
+  const tasks = d.tasks.map((t) => ({ title: clean(t.title ?? ''), minutes: t.minutes }))
+  if (tasks.some((t) => !t.title)) throw new ApiError(422, 'Tên công việc không được để trống.')
+  if (tasks.some((t) => !Number.isSafeInteger(t.minutes) || t.minutes < 0)) throw new ApiError(422, 'Thời gian dự kiến của công việc không hợp lệ.')
+  if (d.parts.some((p) => !db.parts.some((x) => x.id === p.partId))) throw new ApiError(422, 'Linh kiện không có trong danh mục kho.')
+  if (d.parts.some((p) => !Number.isSafeInteger(p.qty) || p.qty < 1)) throw new ApiError(422, 'Số lượng linh kiện phải là số nguyên từ 1 trở lên.')
+  if (new Set(d.parts.map((p) => p.partId)).size !== d.parts.length) throw new ApiError(422, 'Một linh kiện chỉ khai một dòng. Gộp số lượng lại.')
+  if (!Number.isFinite(d.labor) || d.labor < 0) throw new ApiError(422, 'Tiền công không được âm.')
+  return tasks
+}
+
+// Dữ liệu căn cứ đổi thì kết luận hoặc phê duyệt ngoại lệ trước đó không còn giá trị.
+function resetConclusion(c: WarrantyCase) {
+  if (c.quotes.at(-1)?.status === 'DA_DUYET') throw new ApiError(422, 'Báo giá đã được quản lý duyệt. Gửi khách hoặc kết luận lại trước khi đổi căn cứ.')
+  c.eligibility = undefined
+}
+
 export function submitDiagnosis(db: Db, user: User, id: string, v: number, d: Omit<Diagnosis, 'by' | 'at'>) {
   need(user, ['KTV'])
-  return onCase(db, user, id, v, 'Nộp biên bản chẩn đoán', (c) => {
-    expectStatus(c, 'DIAGNOSING')
+  const updating = findCase(db, id).status === 'ELIGIBILITY_REVIEW'
+  return onCase(db, user, id, v, updating ? 'Cập nhật biên bản chẩn đoán' : 'Nộp biên bản chẩn đoán', (c, db) => {
+    expectStatus(c, 'DIAGNOSING', 'ELIGIBILITY_REVIEW')
     if (c.diagnosisTechId !== user.id) throw new ApiError(403, 'Phiếu này được giao cho kỹ thuật viên khác.')
-    if (!d.cause.trim()) throw new ApiError(422, 'Nhập nguyên nhân lỗi trước khi lưu.')
+    const cause = clean(d.cause ?? '')
+    if (!cause) throw new ApiError(422, 'Nhập nguyên nhân lỗi trước khi lưu.')
     if (d.repairable && d.tasks.length === 0) throw new ApiError(422, 'Phương án sửa cần ít nhất 1 công việc.')
-    c.diagnosis = { ...d, by: user.id, at: now() }
-    return { to: 'ELIGIBILITY_REVIEW', note: d.cause }
+    const parts = d.repairable ? d.parts : []
+    const tasks = validatePlan(db, { tasks: d.repairable ? d.tasks : [], parts, labor: d.laborEstimate })
+    if (c.status === 'ELIGIBILITY_REVIEW') {
+      // D7: chưa xác định nguyên nhân thì kiểm tra tiếp và nộp lại, giữ biên bản cũ (BR-06).
+      if (c.diagnosis?.causeType !== 'CHUA_XAC_DINH') throw new ApiError(422, 'Chỉ cập nhật biên bản khi chưa xác định nguyên nhân (D7).')
+      resetConclusion(c)
+      ;(c.diagnosisHistory ??= []).push({ ...c.diagnosis, replacedAt: now() })
+    }
+    c.diagnosis = { ...d, cause, tasks, parts, by: user.id, at: now() }
+    return { to: c.status === 'DIAGNOSING' ? 'ELIGIBILITY_REVIEW' : undefined, note: cause }
   })
 }
 
@@ -442,8 +488,9 @@ function createWorkOrder(db: Db, user: User, c: WarrantyCase) {
   c.workOrderId = w.id
   c.sla.planConfirmedAt = now()
   audit(db, user.id, 'WO', w.code, `Lập lệnh sửa chữa cho ${c.code}`)
-  // Không cần linh kiện thì sẵn sàng sửa ngay (bảng 6.2: WO_CREATED → READY_TO_REPAIR).
-  return w.parts.length === 0 ? ('READY_TO_REPAIR' as const) : ('WO_CREATED' as const)
+  // Không cần linh kiện thì hệ thống đi tiếp ngay (bảng 6.2: WO_CREATED → READY_TO_REPAIR).
+  const next = w.parts.length === 0 ? { to: 'READY_TO_REPAIR' as const, action: 'Không cần linh kiện, sẵn sàng sửa' } : undefined
+  return { to: 'WO_CREATED' as const, next }
 }
 
 // ---------- Xét điều kiện bảo hành, báo giá (CSKH) ----------
@@ -464,14 +511,6 @@ function validateQuote(q: QuoteInput | undefined, what = 'Báo giá') {
   return { items, labor: q.labor, total }
 }
 
-// Kết luận được phép, khớp với lựa chọn trên giao diện (Eligibility trong actions.tsx).
-export function allowedDecisions(repairable: boolean, exceptionApproved?: boolean): EligibilityDecision[] {
-  if (!repairable) return ['KHONG_SUA']
-  if (exceptionApproved === false) return ['CO_PHI', 'KHONG_SUA']
-  if (exceptionApproved === true) return ['MIEN_PHI', 'CO_PHI', 'KHONG_SUA']
-  return ['MIEN_PHI', 'CO_PHI', 'NGOAI_LE', 'KHONG_SUA']
-}
-
 export function decideEligibility(
   db: Db,
   user: User,
@@ -485,19 +524,29 @@ export function decideEligibility(
     if (!c.diagnosis) throw new ApiError(422, 'Chưa có biên bản chẩn đoán. Không kết luận bảo hành khi chưa rõ nguyên nhân lỗi (C03).')
     if (!d.reason.trim()) throw new ApiError(422, 'Ghi lý do kết luận (BR-05).')
     const exceptionApproved = c.eligibility?.exceptionApproved
-    // DEF-PRE-02: chỉ nhận kết luận mà giao diện cho phép (máy không sửa được thì chỉ "không sửa").
-    if (!allowedDecisions(c.diagnosis.repairable, exceptionApproved).includes(d.decision))
+    // Mã quy tắc phải có trong bảng D1–D10, khớp dữ liệu phiếu, và kết luận phải khớp mã quy tắc (BR-05, BR-06, DEF-PRE-02).
+    const rules = applicableRules(ruleFacts(db.cases, c))
+    if (!DECISION_RULES.some((r) => r.code === d.ruleCode)) throw new ApiError(422, 'Mã quy tắc không có trong bảng quyết định D1–D10.')
+    if (!c.diagnosis.repairable && d.decision !== 'KHONG_SUA')
+      throw new ApiError(422, 'Kỹ thuật viên kết luận không sửa được (D10): chỉ chọn "Không sửa, trả thiết bị".')
+    if (!rules.includes(d.ruleCode))
+      throw new ApiError(422, `Quy tắc ${d.ruleCode} không khớp kết quả kiểm tra sơ bộ và chẩn đoán của phiếu. Quy tắc phù hợp: ${rules.join(', ')}.`)
+    if (!allowedDecisions(c.diagnosis.repairable, exceptionApproved, d.ruleCode).includes(d.decision))
       throw new ApiError(
         422,
-        c.diagnosis.repairable
+        exceptionApproved !== undefined
           ? 'Kết luận này không áp dụng được sau kết quả xét ngoại lệ của quản lý.'
-          : 'Kỹ thuật viên kết luận không sửa được (D10): chỉ chọn "Không sửa, trả thiết bị".'
+          : d.ruleCode === 'D6'
+            ? 'Chưa đủ thông tin (D6): bổ sung kết quả kiểm tra sơ bộ trước khi kết luận.'
+            : d.ruleCode === 'D7'
+              ? 'Chưa xác định nguyên nhân (D7): kỹ thuật viên kiểm tra tiếp trước khi kết luận.'
+              : `Kết luận không khớp quy tắc ${d.ruleCode}. Muốn làm khác bảng quyết định thì gửi đề nghị ngoại lệ.`
       )
     c.eligibility = { decision: d.decision, ruleCode: d.ruleCode, reason: d.reason, policyCode: 'BH-TC-2026', exceptionApproved, by: user.id, at: now() }
     const note = `${d.ruleCode}: ${d.reason}`
     switch (d.decision) {
       case 'MIEN_PHI':
-        return { to: createWorkOrder(db, user, c), note }
+        return { ...createWorkOrder(db, user, c), note }
       case 'KHONG_SUA':
         return { to: 'RETURN_PENDING', note }
       case 'NGOAI_LE': {
@@ -557,7 +606,7 @@ export function recordQuoteResponse(db: Db, user: User, id: string, v: number, d
     q.confirmNote = d.note
     q.respondedAt = now()
     if (!d.accepted) return { to: 'RETURN_PENDING', note: `${d.method}. ${d.note}` }
-    return { to: createWorkOrder(db, user, c), note: `Báo giá v${q.version} · ${d.method}` }
+    return { ...createWorkOrder(db, user, c), note: `Báo giá v${q.version} · ${d.method}` }
   })
 }
 
@@ -580,7 +629,7 @@ function onWo(db: Db, user: User, woId: string, action: string, fn: (w: WorkOrde
   const from = c.status
   const r = fn(w, c, db) || {}
   if (r.to && r.to !== from) {
-    c.status = r.to
+    setStatus(c, r.to)
     c.version += 1
     c.events.push({ at: now(), by: user.id, action, from, to: r.to, note: r.note })
   } else if (r.note) {
@@ -888,13 +937,14 @@ export function proposePlanChange(db: Db, user: User, id: string, v: number, d: 
     if (w.technicianId !== user.id) throw new ApiError(403, 'Lệnh sửa chữa được giao cho kỹ thuật viên khác.')
     if (openChange(c)) throw new ApiError(422, 'Đã có đề xuất đổi phương án đang chờ xử lý.')
     if (!d.finding.trim() || !d.newPlan.trim()) throw new ApiError(422, 'Ghi lỗi mới phát hiện và phương án đề xuất.')
-    if (d.addParts.some((p) => !(p.qty > 0) || !db.parts.some((x) => x.id === p.partId))) throw new ApiError(422, 'Linh kiện bổ sung không hợp lệ.')
+    const addTasks = validatePlan(db, { tasks: d.addTasks, parts: d.addParts, labor: d.extraLabor })
     c.planChanges ??= []
     const ch: PlanChange = {
       id: uid('pc'),
       no: c.planChanges.length + 1,
       status: 'CHO_CSKH',
       ...d,
+      addTasks,
       oldPlan: currentPlan(c),
       proposedBy: user.id,
       proposedAt: now(),
@@ -1082,6 +1132,12 @@ export function decideApproval(db: Db, user: User, approvalId: string, d: { appr
   if (!ap) throw new ApiError(404, 'Không tìm thấy đề nghị.')
   if (ap.status !== 'CHO_DUYET') throw new ApiError(409, 'Đề nghị này đã được xử lý.')
   if (!d.approve && !d.note.trim()) throw new ApiError(422, 'Ghi lý do khi từ chối.')
+  if (ap.type === 'XEM_XET_QC' && !d.option) throw new ApiError(422, 'Chọn phương án tiếp theo.')
+  if (ap.type === 'DIEU_CHINH_KHO' && d.approve) {
+    const p = db.parts.find((x) => x.id === ap.partId)
+    if (p && (ap.qty ?? p.onHand) < p.reserved)
+      throw new ApiError(422, `Không điều chỉnh được: ${p.name} đang giữ ${p.reserved} cho lệnh sửa chữa, nhiều hơn số đếm thực tế.`)
+  }
   ap.status = d.approve ? 'DA_DUYET' : 'TU_CHOI'
   ap.decidedBy = user.id
   ap.decidedAt = now()
@@ -1092,7 +1148,7 @@ export function decideApproval(db: Db, user: User, approvalId: string, d: { appr
   const move = (to: CaseStatus | undefined, action: string) => {
     if (!c) return
     const from = c.status
-    if (to) c.status = to
+    if (to) setStatus(c, to)
     c.version += 1
     c.pendingApprovalId = undefined
     c.events.push({ at: now(), by: user.id, action, from: to ? from : undefined, to, note: d.note })
@@ -1119,7 +1175,6 @@ export function decideApproval(db: Db, user: User, approvalId: string, d: { appr
       if (d.approve) c!.cancelReason = ap.detail
       break
     case 'XEM_XET_QC':
-      if (!d.option) throw new ApiError(422, 'Chọn phương án tiếp theo.')
       move(
         d.option === 'SUA_TIEP' ? 'IN_REPAIR' : 'RETURN_PENDING',
         d.option === 'SUA_TIEP' ? 'Quản lý duyệt sửa tiếp' : 'Quản lý duyệt dừng sửa, trả thiết bị'

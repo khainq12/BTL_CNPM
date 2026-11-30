@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { PortalPage } from '../support/pages'
 
-// Cổng khách hàng: tra cứu bằng mã phiếu + SĐT (BR-11), chạy cả trên máy tính và điện thoại.
+// Cổng khách hàng: tra cứu bằng mã phiếu + SĐT, chạy cả trên máy tính và điện thoại.
 
 test('TC-048 | đúng mã phiếu và SĐT thì xem được tiến độ 5 bước @smoke', async ({ page }) => {
   const p = new PortalPage(page)

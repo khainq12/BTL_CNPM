@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Empty, Guard, PageShell } from '@/components/woms'
 
-// S-10/S-11: tìm khách theo SĐT hoặc tên (BR-11: không tìm bằng serial).
+// S-10/S-11: tìm khách theo SĐT hoặc tên (không tìm bằng serial).
 export function Customers() {
   return (
     <Guard page='customers'>

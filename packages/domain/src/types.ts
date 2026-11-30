@@ -73,6 +73,9 @@ export type Diagnosis = {
   at: string
 }
 
+// Biên bản cũ được giữ lại mỗi khi kỹ thuật viên cập nhật chẩn đoán (TC-028).
+export type DiagnosisVersion = Diagnosis & { replacedAt: string }
+
 export type EligibilityDecision = 'MIEN_PHI' | 'CO_PHI' | 'NGOAI_LE' | 'KHONG_SUA'
 
 export type Eligibility = {
@@ -156,6 +159,7 @@ export type WarrantyCase = {
   precheck?: Precheck
   infoRequest?: string
   diagnosis?: Diagnosis
+  diagnosisHistory?: DiagnosisVersion[]
   eligibility?: Eligibility
   quotes: Quote[]
   workOrderId?: string

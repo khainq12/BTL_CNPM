@@ -60,6 +60,7 @@ export function nextActions(me: User, c: WarrantyCase, wo: WorkOrder | undefined
         const q = c.quotes.at(-1)
         if (q?.status === 'DA_DUYET') a.push({ key: 'sendQuote', label: 'Gửi báo giá đã duyệt cho khách', primary: true })
         a.push({ key: 'eligibility', label: q?.status === 'DA_DUYET' ? 'Kết luận lại' : 'Kết luận bảo hành', primary: q?.status !== 'DA_DUYET' })
+        if (c.precheck?.warranty === 'CHUA_DU_THONG_TIN' && q?.status !== 'DA_DUYET') a.push({ key: 'precheck', label: 'Bổ sung kết quả sơ bộ' })
       }
       if (c.status === 'QUOTED') a.push({ key: 'quoteResponse', label: 'Ghi nhận phản hồi của khách', primary: true })
       if (c.status === 'RETURN_PENDING') a.push({ key: 'returnConfirm', label: 'Kết luận trả không sửa', primary: true })
@@ -79,6 +80,8 @@ export function nextActions(me: User, c: WarrantyCase, wo: WorkOrder | undefined
       break
     case 'KTV':
       if (c.status === 'DIAGNOSING' && c.diagnosisTechId === me.id) a.push({ key: 'diagnosis', label: 'Ghi biên bản chẩn đoán', primary: true })
+      if (c.status === 'ELIGIBILITY_REVIEW' && c.diagnosisTechId === me.id && c.diagnosis?.causeType === 'CHUA_XAC_DINH')
+        a.push({ key: 'diagnosis', label: 'Cập nhật biên bản chẩn đoán', primary: true })
       if (wo?.technicianId === me.id) {
         const missing = wo.parts.some((p) => p.issued < p.qty)
         if (c.status === 'ASSIGNED' || c.status === 'REWORK')

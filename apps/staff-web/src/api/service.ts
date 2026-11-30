@@ -51,5 +51,5 @@ export const {
 } = impl
 
 export { ApiError } from '@/domain/errors'
-export { allowedDecisions, nameOf, serialOwnedMessage } from '@/domain/commands'
+export { nameOf, serialOwnedMessage } from '@/domain/commands'
 export type { IntakeInput, PlanChangeInput, QuoteInput } from '@/domain/commands'

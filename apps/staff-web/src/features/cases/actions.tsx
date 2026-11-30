@@ -15,7 +15,9 @@ import {
   INFO_REQUEST_REASONS,
   QC_CHECKLIST,
   WARRANTY_CHECK_LABEL,
-  suggestRule,
+  allowedDecisions,
+  applicableRules,
+  ruleFacts,
   warrantyAuto,
 } from '@/domain/rules'
 import type { CauseType, EligibilityDecision, Photo, QcItem, WarrantyCase, WarrantyCheck, WorkOrder } from '@/domain/types'
@@ -143,16 +145,22 @@ function Precheck({ c, onClose }: P) {
   const device = db.devices.find((d) => d.id === c.deviceId)!
   const [auto] = useState<WarrantyCheck>(() => warrantyAuto(device.purchaseDate, device.warrantyMonths))
   const [warranty, setWarranty] = useState<WarrantyCheck>(c.precheck?.warranty ?? auto)
-  const [note, setNote] = useState(c.precheck?.note ?? '')
+  const updating = c.status === 'ELIGIBILITY_REVIEW'
+  const [note, setNote] = useState(updating ? '' : (c.precheck?.note ?? ''))
+  const [tried, setTried] = useState(false)
   const m = useCaseAction(api.savePrecheck, 'Đã lưu kết quả kiểm tra sơ bộ', onClose)
   const end = device.purchaseDate ? new Date(Date.parse(device.purchaseDate) + device.warrantyMonths * 30.44 * 86400_000) : undefined
   return (
     <FormDialog
       open
       onOpenChange={onClose}
-      title='Kiểm tra bảo hành sơ bộ'
+      title={updating ? 'Bổ sung kết quả kiểm tra sơ bộ' : 'Kiểm tra bảo hành sơ bộ'}
       description='Đối chiếu dữ liệu thời hạn và chính sách. Đây chưa phải kết luận bảo hành: kết luận chỉ đưa ra sau khi có chẩn đoán (C03).'
-      onSubmit={() => m.mutate([me, c.id, c.version, { warranty, note }])}
+      onSubmit={() => {
+        setTried(true)
+        if (updating && !note.trim()) return
+        m.mutate([me, c.id, c.version, { warranty, note }])
+      }}
       footer={
         <>
           <CancelButton onClick={onClose} />
@@ -179,7 +187,7 @@ function Precheck({ c, onClose }: P) {
           </NativeSelect>
         )}
       </Field>
-      <Field label='Ghi chú'>{(id, desc, invalid) => <Textarea id={id} aria-describedby={desc} aria-invalid={invalid} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+      <Field label={updating ? 'Thông tin vừa bổ sung' : 'Ghi chú'} required={updating} error={tried && updating && !note.trim() && 'Ghi thông tin vừa bổ sung.'}>{(id, desc, invalid) => <Textarea id={id} aria-describedby={desc} aria-invalid={invalid} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
     </FormDialog>
   )
 }
@@ -314,14 +322,15 @@ function Assign({ c, wo, onClose, kind }: P & { kind: 'diagnosis' | 'repair' }) 
 
 function Diagnosis({ c, onClose }: P) {
   const me = useMe()
-  const [cause, setCause] = useState('')
+  const old = c.status === 'ELIGIBILITY_REVIEW' ? c.diagnosis : undefined
+  const [cause, setCause] = useState(old?.cause ?? '')
   const [causeType, setCauseType] = useState<CauseType>('PHAN_CUNG')
   const [severity, setSeverity] = useState<'NHE' | 'TRUNG_BINH' | 'NANG'>('NHE')
   const [repairable, setRepairable] = useState(true)
-  const [plan, setPlan] = useState('')
-  const [tasks, setTasks] = useState([{ title: '', minutes: 30 }])
-  const [parts, setParts] = useState<{ partId: string; qty: number }[]>([])
-  const [labor, setLabor] = useState(0)
+  const [plan, setPlan] = useState(old?.plan ?? '')
+  const [tasks, setTasks] = useState(old?.tasks.length ? old.tasks : [{ title: '', minutes: 30 }])
+  const [parts, setParts] = useState<{ partId: string; qty: number }[]>(old?.parts ?? [])
+  const [labor, setLabor] = useState(old?.laborEstimate ?? 0)
   const [tried, setTried] = useState(false)
   const m = useCaseAction(api.submitDiagnosis, 'Đã nộp biên bản chẩn đoán', onClose)
   const validTasks = tasks.filter((t) => t.title.trim())
@@ -334,7 +343,7 @@ function Diagnosis({ c, onClose }: P) {
     <FormSheet
       open
       onOpenChange={onClose}
-      title='Biên bản chẩn đoán'
+      title={old ? 'Cập nhật biên bản chẩn đoán' : 'Biên bản chẩn đoán'}
       description={`${c.code}. Ghi nguyên nhân, khả năng sửa, phương án và linh kiện dự kiến. CSKH dựa vào biên bản này để kết luận bảo hành.`}
       onSubmit={() => {
         setTried(true)
@@ -402,16 +411,19 @@ function Eligibility({ c, onClose }: P) {
   const me = useMe()
   const db = useDb()
   const d = c.diagnosis!
-  const suggested = suggestRule(c.precheck?.warranty, d.causeType, d.repairable)
+  const rules = applicableRules(ruleFacts(db.cases, c))
+  const suggested = rules[0]
   const exceptionDone = c.eligibility?.exceptionApproved
-  const [rule, setRule] = useState(exceptionDone === true ? 'D6' : suggested)
+  const [rule, setRule] = useState(suggested)
+  const allowed = allowedDecisions(d.repairable, exceptionDone, rule)
   const defaultDecision = (code: string): EligibilityDecision => {
-    if (exceptionDone === true) return 'MIEN_PHI'
-    return DECISION_RULES.find((r) => r.code === code)!.decision
+    const ok = allowedDecisions(d.repairable, exceptionDone, code)
+    const dd = exceptionDone === true ? 'MIEN_PHI' : DECISION_RULES.find((r) => r.code === code)?.decision
+    return dd && ok.includes(dd) ? dd : ok[0]
   }
-  const allowed = api.allowedDecisions(d.repairable, exceptionDone)
-  // Kết luận mặc định phải nằm trong các lựa chọn được phép (ví dụ sau khi quản lý từ chối ngoại lệ).
-  const [decision, setDecision] = useState<EligibilityDecision>(() => (allowed.includes(defaultDecision(rule)) ? defaultDecision(rule) : allowed[0]))
+  // Kết luận mặc định luôn nằm trong các lựa chọn được phép (ví dụ sau khi quản lý từ chối ngoại lệ).
+  const [decision, setDecision] = useState<EligibilityDecision>(() => defaultDecision(suggested))
+  const notEnough = exceptionDone === undefined && (suggested === 'D6' || suggested === 'D7')
   const [reason, setReason] = useState('')
   const [items, setItems] = useState(() =>
     d.parts.map((p) => {
@@ -424,7 +436,7 @@ function Eligibility({ c, onClose }: P) {
   const m = useCaseAction(api.decideEligibility, 'Đã lưu kết luận bảo hành', onClose)
   const total = quoteTotal(items, labor)
   const quoteRejected = c.quotes.at(-1)?.status === 'TU_CHOI_DUYET'
-  const hasWarnNotice = !d.repairable || exceptionDone === false || quoteRejected
+  const hasWarnNotice = !d.repairable || exceptionDone === false || quoteRejected || notEnough
   return (
     <FormSheet
       open
@@ -461,10 +473,15 @@ function Eligibility({ c, onClose }: P) {
             {!d.repairable && <p>Kỹ thuật viên kết luận không sửa được tại trung tâm.</p>}
             {exceptionDone === false && <p>Quản lý đã từ chối đề nghị ngoại lệ.</p>}
             {quoteRejected && <p>Báo giá trước bị quản lý từ chối. Lập báo giá mới hoặc chọn hướng khác.</p>}
+            {notEnough && suggested === 'D6' && <p>Chưa đủ thông tin để kết luận. Đóng cửa sổ này và bấm "Bổ sung kết quả sơ bộ" khi đã có thông tin.</p>}
+            {notEnough && suggested === 'D7' && <p>Chưa xác định nguyên nhân lỗi. Kỹ thuật viên cần kiểm tra tiếp và cập nhật biên bản trước khi kết luận.</p>}
           </AlertDescription>
         </Alert>
       )}
-      <Field label='Quy tắc áp dụng' hint={`Gợi ý theo dữ liệu: ${suggested}. Có thể chọn khác nếu có căn cứ.`}>
+      <Field
+        label='Quy tắc áp dụng'
+        hint={rules.length > 1 ? `Gợi ý theo dữ liệu: ${suggested}. Có thể chọn quy tắc khác trong danh sách nếu có căn cứ.` : 'Xác định theo kết quả kiểm tra sơ bộ và chẩn đoán.'}
+      >
         {(id, desc, invalid) => (
           <NativeSelect
             id={id}
@@ -473,11 +490,10 @@ function Eligibility({ c, onClose }: P) {
             value={rule}
             onChange={(e) => {
               setRule(e.target.value)
-              const dd = defaultDecision(e.target.value)
-              if (allowed.includes(dd)) setDecision(dd)
+              setDecision(defaultDecision(e.target.value))
             }}
           >
-            {DECISION_RULES.map((r) => (
+            {DECISION_RULES.filter((r) => rules.includes(r.code)).map((r) => (
               <option key={r.code} value={r.code}>
                 {r.code} · {r.when}
               </option>

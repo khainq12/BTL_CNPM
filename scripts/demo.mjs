@@ -54,7 +54,11 @@ const children = []
 const start = (name, cmd, cwd, extra = {}) => {
   const p = spawn(cmd, { cwd, env: { ...env, ...extra }, shell: true, stdio: ['ignore', 'pipe', 'pipe'] })
   const tag = `[${name}]`.padEnd(8)
-  const out = (b) => String(b).split(/\r?\n/).filter(Boolean).forEach((l) => console.log(`${tag} ${l}`))
+  const out = (b) =>
+    String(b)
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .forEach((l) => console.log(`${tag} ${l}`))
   p.stdout.on('data', out)
   p.stderr.on('data', out)
   children.push(p)

@@ -4,6 +4,7 @@ reports
 .local-pg
 .git
 docs
+reference
 **/*.docx
 **/*.xlsx
 **/*.pdf

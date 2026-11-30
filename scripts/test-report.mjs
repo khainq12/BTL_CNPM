@@ -3,7 +3,8 @@
 // Đầu vào : reports/junit/*.xml (Vitest/Playwright, mỗi tầng một file) và docs/qa/WOMS_QA_Test_Cases.xlsx (bộ 58 TC của QA).
 // Đầu ra  : reports/test-report.md, reports/test-report.html, reports/WOMS_QA_Ket_qua_tu_dong.xlsx (thêm sheet kết quả)
 //           và tóm tắt trong GITHUB_STEP_SUMMARY khi chạy trên GitHub Actions.
-// Quy ước : tên test chứa mã TC (vd "TC-021 TC-050 | ..."). Một TC đạt khi mọi test gắn mã đó đều đạt (ISTQB: Requirement → Test Case → Execution → Result).
+// Quy ước : tên test chứa mã TC (vd "TC-021 TC-050 | ..."). Test đạt chưa có nghĩa là TC đạt: docs/qa/doi-chieu-tc.json ghi các TC mà
+//           test chỉ kiểm một phần, hoặc TC khác tài liệu hợp nhất. Các TC đó KHÔNG được tính là đạt.
 import ExcelJS from 'exceljs'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -13,10 +14,11 @@ const junitDir = join(root, 'reports', 'junit')
 const outDir = join(root, 'reports')
 const xlsxIn = join(root, 'docs', 'qa', 'WOMS_QA_Test_Cases.xlsx')
 const strict = process.argv.includes('--strict')
+const review = JSON.parse(readFileSync(join(root, 'docs', 'qa', 'doi-chieu-tc.json'), 'utf8'))
 const LAYER = {
   domain: 'Unit (nghiệp vụ)',
-  portal: 'Unit (portal TV7)',
-  'staff-web': 'Component (frontend)',
+  portal: 'Unit (cổng khách hàng)',
+  'staff-web': 'Component (khung giao diện, từ template shadcn-admin)',
   api: 'Tích hợp API + PostgreSQL',
   e2e: 'E2E trình duyệt',
 }
@@ -56,6 +58,7 @@ if (!tests.length) {
   console.error('Không có kết quả JUnit trong reports/junit/. Chạy kiểm thử với CI=1 trước (xem README).')
   process.exit(strict ? 1 : 0)
 }
+const missingLayers = Object.keys(LAYER).filter((l) => !tests.some((t) => t.layer === l))
 
 // ---- 2. Đọc bộ test case của QA ----
 const wb = new ExcelJS.Workbook()
@@ -83,9 +86,18 @@ const byTc = new Map(tcs.map((t) => [t.id, []]))
 for (const t of tests) for (const tag of t.tags) if (byTc.has(tag)) byTc.get(tag).push(t)
 const rows = tcs.map((tc) => {
   const ts = byTc.get(tc.id)
-  const status = !ts.length ? 'CHƯA TỰ ĐỘNG' : ts.some((t) => t.status === 'FAIL') ? 'FAIL' : 'PASS'
+  const rv = review[tc.id]
+  const status = !ts.length
+    ? 'CHƯA TỰ ĐỘNG'
+    : ts.some((t) => t.status === 'FAIL')
+      ? 'FAIL'
+      : rv?.muc === 'MOT_PHAN'
+        ? 'MỘT PHẦN'
+        : rv?.muc === 'KHAC_TAI_LIEU'
+          ? 'KHÁC TÀI LIỆU'
+          : 'PASS'
   const layers = [...new Set(ts.map((t) => t.layer))]
-  return { ...tc, status, count: ts.length, layers, tests: ts }
+  return { ...tc, status, lyDo: rv?.lyDo ?? '', count: ts.length, layers, tests: ts }
 })
 const totals = {
   tests: tests.length,
@@ -99,6 +111,8 @@ const tcSum = {
   pass: rows.filter((r) => r.status === 'PASS').length,
   fail: rows.filter((r) => r.status === 'FAIL').length,
   none: rows.filter((r) => r.status === 'CHƯA TỰ ĐỘNG').length,
+  part: rows.filter((r) => r.status === 'MỘT PHẦN').length,
+  differ: rows.filter((r) => r.status === 'KHÁC TÀI LIỆU').length,
 }
 const layers = Object.entries(Object.groupBy(tests, (t) => t.layer)).map(([k, v]) => ({
   layer: LAYER[k] ?? k,
@@ -131,7 +145,8 @@ const md = [
   `| Số test tự động đã chạy | ${totals.tests} (đạt ${totals.pass}, lỗi ${totals.fail}, bỏ qua ${totals.skip}) |`,
   `| Thời gian chạy | ${totals.time.toFixed(1)} giây |`,
   `| Test case QA (bộ 58 TC) có test tự động | ${tcSum.total - tcSum.none}/${tcSum.total} (${pct(tcSum.total - tcSum.none, tcSum.total)}) |`,
-  `| Test case QA đạt | ${tcSum.pass} · lỗi ${tcSum.fail} · chưa tự động ${tcSum.none} |`,
+  `| Test case QA đạt qua test tự động | ${tcSum.pass}/${tcSum.total} · lỗi ${tcSum.fail} · một phần ${tcSum.part} · TC khác tài liệu hợp nhất ${tcSum.differ} · chưa tự động ${tcSum.none} |`,
+  ...(missingLayers.length ? [`| **Thiếu kết quả của tầng** | ${missingLayers.map((l) => LAYER[l]).join(', ')} |`] : []),
   ``,
   `## Theo tầng kiểm thử (kim tự tháp)`,
   ``,
@@ -146,13 +161,19 @@ const md = [
   ...reqs.map((r) => `| ${r.req} | ${r.total} | ${r.pass} | ${r.fail} |`),
   ``,
   ...(failing.length ? [`## Test lỗi`, ``, ...failing.map((t) => `- **${t.layer}** · ${t.suite} › ${t.name}`), ``] : []),
+  `## TC cần lưu ý (không tính là đạt)`,
+  ``,
+  `| TC | Kịch bản | Mức | Lý do |`,
+  `| --- | --- | --- | --- |`,
+  ...rows.filter((r) => r.lyDo && r.count).map((r) => `| ${r.id} | ${r.scenario.replace(/\|/g, '/')} | ${r.status} | ${r.lyDo} |`),
+  ``,
   `## Ma trận truy vết (TC → kết quả tự động)`,
   ``,
   `| TC | Yêu cầu | Kịch bản | Ưu tiên | Kết quả QA 22/11 (thủ công/mock) | Kết quả tự động | Số test | Tầng |`,
   `| --- | --- | --- | --- | --- | --- | ---: | --- |`,
   ...rows.map(
     (r) =>
-      `| ${r.id} | ${r.req} | ${r.scenario.replace(/\|/g, '/')} | ${r.priority} | ${r.manual || '—'} | ${r.status === 'PASS' ? '✅ PASS' : r.status === 'FAIL' ? '❌ FAIL' : '⬜ chưa tự động'} | ${r.count} | ${r.layers.join(', ')} |`
+      `| ${r.id} | ${r.req} | ${r.scenario.replace(/\|/g, '/')} | ${r.priority} | ${r.manual || '—'} | ${r.status === 'PASS' ? '✅ PASS' : r.status === 'FAIL' ? '❌ FAIL' : r.status === 'CHƯA TỰ ĐỘNG' ? '⬜ chưa tự động' : `🔶 ${r.status}`} | ${r.count} | ${r.layers.join(', ')} |`
   ),
   ``,
   `TC "chưa tự động" giữ nguyên cách kiểm thủ công của nhóm QA (xem docs/qa). Chi tiết từng test: reports/junit/*.xml, báo cáo Playwright: reports/playwright/index.html.`,
@@ -175,11 +196,11 @@ th,td{padding:7px 9px;border-bottom:1px solid var(--ln);text-align:left;vertical
 <div class="kpi"><div class="k">Test tự động<b>${totals.tests}</b><span class="mut">${totals.pass} đạt · ${totals.fail} lỗi</span></div>
 <div class="k">Tỷ lệ đạt<b>${pct(totals.pass, totals.tests)}</b><span class="mut">${totals.time.toFixed(1)} giây</span></div>
 <div class="k">TC QA có test tự động<b>${tcSum.total - tcSum.none}/${tcSum.total}</b><span class="mut">${pct(tcSum.total - tcSum.none, tcSum.total)} bộ 58 TC</span></div>
-<div class="k">TC QA đạt<b>${tcSum.pass}</b><span class="mut">${tcSum.fail} lỗi · ${tcSum.none} chưa tự động</span></div></div>
+<div class="k">TC QA đạt<b>${tcSum.pass}</b><span class="mut">${tcSum.fail} lỗi · ${tcSum.part} một phần · ${tcSum.differ} khác tài liệu · ${tcSum.none} chưa tự động</span></div></div>
 <h2>Theo tầng kiểm thử</h2><div class="wrap"><table><tr><th>Tầng</th><th>Số test</th><th>Đạt</th><th>Lỗi</th></tr>${layers.map((l) => `<tr><td>${esc(l.layer)}</td><td>${l.n}</td><td>${l.pass}</td><td>${l.fail}</td></tr>`).join('')}</table></div>
 <h2>Ma trận truy vết</h2><div class="wrap"><table><tr><th>TC</th><th>Yêu cầu</th><th>Kịch bản</th><th>Ưu tiên</th><th>QA 22/11</th><th>Tự động</th><th>Test</th></tr>
-${rows.map((r) => `<tr><td>${r.id}</td><td>${esc(r.req)}</td><td>${esc(r.scenario)}</td><td>${esc(r.priority)}</td><td>${esc(r.manual)}</td><td>${badge(r.status)}</td><td>${r.count ? `<details><summary>${r.count} test · ${esc(r.layers.join(', '))}</summary>${r.tests.map((t) => `<div>${badge(t.status)} ${esc(t.name)}</div>`).join('')}</details>` : '—'}</td></tr>`).join('\n')}
-</table></div><p class="mut">Quy ước: tên test chứa mã TC. TC đạt khi mọi test gắn mã đó đều đạt. TC chưa tự động giữ cách kiểm thủ công của nhóm QA.</p></main></body></html>`
+${rows.map((r) => `<tr><td>${r.id}</td><td>${esc(r.req)}</td><td>${esc(r.scenario)}</td><td>${esc(r.priority)}</td><td>${esc(r.manual)}</td><td>${badge(r.status)}${r.lyDo && r.count ? `<div class="mut">${esc(r.lyDo)}</div>` : ''}</td><td>${r.count ? `<details><summary>${r.count} test · ${esc(r.layers.join(', '))}</summary>${r.tests.map((t) => `<div>${badge(t.status)} ${esc(t.name)}</div>`).join('')}</details>` : '—'}</td></tr>`).join('\n')}
+</table></div><p class="mut">Quy ước: tên test chứa mã TC. TC đạt khi mọi test gắn mã đó đều đạt và test kiểm đủ kết quả mong đợi (docs/qa/doi-chieu-tc.json). TC chưa tự động giữ cách kiểm thủ công của nhóm QA.</p></main></body></html>`
 writeFileSync(join(outDir, 'test-report.html'), html)
 
 // ---- 6. Excel: thêm sheet kết quả vào file của QA (không sửa các sheet cũ) ----
@@ -194,6 +215,7 @@ out.columns = [
   { header: 'Priority', key: 'priority', width: 9 },
   { header: 'QA_22_11', key: 'manual', width: 18 },
   { header: 'Auto_Status', key: 'status', width: 16 },
+  { header: 'Ghi_chu', key: 'lyDo', width: 50 },
   { header: 'Auto_Tests', key: 'count', width: 10 },
   { header: 'Layers', key: 'layers', width: 30 },
   { header: 'Test_Names', key: 'names', width: 100 },
@@ -211,7 +233,11 @@ await wb.xlsx.writeFile(join(outDir, 'WOMS_QA_Ket_qua_tu_dong.xlsx'))
 
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.split('## Ma trận truy vết')[0])
 console.log(
-  `Báo cáo: ${totals.tests} test (${totals.pass} đạt, ${totals.fail} lỗi). TC có test tự động ${tcSum.total - tcSum.none}/${tcSum.total}, đạt ${tcSum.pass}.`
+  `Báo cáo: ${totals.tests} test (${totals.pass} đạt, ${totals.fail} lỗi). TC có test tự động ${tcSum.total - tcSum.none}/${tcSum.total}: đạt ${tcSum.pass}, một phần ${tcSum.part}, khác tài liệu ${tcSum.differ}, lỗi ${tcSum.fail}.`
 )
 console.log(`→ reports/test-report.md, reports/test-report.html, reports/WOMS_QA_Ket_qua_tu_dong.xlsx`)
 if (strict && totals.fail) process.exit(1)
+if (missingLayers.length) {
+  console.error(`Thiếu kết quả của tầng: ${missingLayers.map((l) => LAYER[l]).join(', ')}`)
+  if (strict) process.exitCode = 1
+}

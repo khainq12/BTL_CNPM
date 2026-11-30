@@ -1,0 +1,4 @@
+name: WOMS
+# reference/ là mã gốc của thành viên, chỉ để đối chiếu, không chạy.
+paths-ignore:
+  - reference

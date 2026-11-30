@@ -5,8 +5,8 @@ name: CI
 
 on:
   push:
-    # main chạy CI qua workflow CD (gọi lại workflow này) để không chạy hai lần.
-    branches-ignore: [main]
+    # main chạy CI qua workflow CD (gọi lại workflow này); nhánh dependabot chạy qua pull_request. Tránh chạy hai lần.
+    branches-ignore: [main, 'dependabot/**']
     paths-ignore: ['**.md', 'docs/**']
   workflow_call:
   pull_request:
@@ -20,6 +20,7 @@ concurrency:
 permissions:
   contents: read
 
+# Ghim ubuntu-24.04: ubuntu-latest đã chuyển sang 26.04, Playwright 1.59 chưa hỗ trợ.
 env:
   NODE_VERSION: '24'
   CI: '1'
@@ -27,7 +28,7 @@ env:
 jobs:
   quality:
     name: Kiểm tra mã (typecheck, lint, format)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -45,14 +46,14 @@ jobs:
           npx tsc --noEmit -p e2e/tsconfig.json
       - name: ESLint (staff-web)
         run: npm run lint -w @woms/staff-web
-      - name: Prettier (domain, api, e2e, scripts)
+      - name: Prettier
         run: npm run format:check
       - name: Kiểm tra lỗ hổng thư viện (chỉ cảnh báo)
         run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit báo lỗ hổng, xem log"
 
   unit:
     name: Unit test (nghiệp vụ, portal, frontend)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +64,7 @@ jobs:
       - name: Domain (quy tắc nghiệp vụ) + độ phủ
         run: npx vitest run --coverage
         working-directory: packages/domain
-      - name: Portal (bản mẫu TV7)
+      - name: Cổng khách hàng
         run: npm run test -w @woms/portal
       - name: Cài Chromium cho test component của staff-web
         run: npx playwright install --with-deps chromium
@@ -82,7 +83,7 @@ jobs:
 
   api:
     name: Tích hợp API + PostgreSQL
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -112,7 +113,7 @@ jobs:
 
   e2e:
     name: E2E (Playwright, trình duyệt thật)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: [quality]
     services:
@@ -151,7 +152,7 @@ jobs:
 
   report:
     name: Báo cáo kiểm thử + ma trận truy vết
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [unit, api, e2e]
     if: always()
     steps:
@@ -178,7 +179,7 @@ jobs:
 
   docker:
     name: Build Docker image (kiểm tra, không đẩy)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [quality]
     strategy:
       matrix:

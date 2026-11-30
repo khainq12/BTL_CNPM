@@ -1,0 +1,12 @@
+{
+  "_ghi_chu": "Các TC có test tự động nhưng test KHÔNG chứng minh đủ kết quả mong đợi của TC. scripts/test-report.mjs đọc file này. KHAC_TAI_LIEU: TC viết theo hồ sơ v0.2, khác tài liệu hợp nhất 12/11, test kiểm theo tài liệu hợp nhất. MOT_PHAN: test chỉ kiểm một phần. Cập nhật khi nhóm QA chốt lại TC.",
+  "TC-006": { "muc": "MOT_PHAN", "lyDo": "Chỉ nhận ảnh. Chưa hỗ trợ PDF và chưa có kho tệp riêng để kiểm quyền xem." },
+  "TC-007": { "muc": "MOT_PHAN", "lyDo": "Có mã chính sách và mã quy tắc. Chưa có trường bằng chứng (evidence)." },
+  "TC-012": { "muc": "MOT_PHAN", "lyDo": "Lưu policyCode, ruleCode, người quyết định. Chưa có phiên bản chính sách và bằng chứng." },
+  "TC-019": { "muc": "MOT_PHAN", "lyDo": "Có trạng thái chờ linh kiện và đề nghị mua. Chưa lưu người phụ trách và ngày dự kiến có hàng." },
+  "TC-028": { "muc": "MOT_PHAN", "lyDo": "Chỉ cập nhật biên bản khi chưa rõ nguyên nhân (D7), có giữ bản cũ. Chưa cho sửa sau khi đã kết luận." },
+  "TC-035": { "muc": "KHAC_TAI_LIEU", "lyDo": "TC: tính hạn khi tạo phiếu. PARAM-08: tính từ lúc xác nhận phương án." },
+  "TC-036": { "muc": "KHAC_TAI_LIEU", "lyDo": "TC dùng lịch giả định (17:00). NFR-04: 08:00–17:30, nên 16 giờ kết thúc 14:30 hôm sau." },
+  "TC-040": { "muc": "KHAC_TAI_LIEU", "lyDo": "TC: nghỉ Thứ Bảy, Chủ nhật. NFR-04: làm việc Thứ 2 – Thứ 7." },
+  "TC-056": { "muc": "KHAC_TAI_LIEU", "lyDo": "TC: mở lại phiếu đã đóng. Bảng 6.2 không có bước này; gửi lại máy là phiếu mới (BR-29)." }
+}

@@ -21,9 +21,9 @@ Tên file gần như giống nhau ở các tầng. Ví dụ xem bước kết lu
 | Bước | Quy tắc `packages/domain/src/commands/` | API `apps/api/src/modules/` | Giao diện `apps/staff-web/src/features/` | Test `packages/domain/test/commands/` |
 | --- | --- | --- | --- | --- |
 | 1. Tiếp nhận | `intake.ts`, `online-request.ts` | `cases/cases` | `intake/`, `cases/dialogs/intake` | `1-tiep-nhan` |
-| 2. Kiểm tra sơ bộ | `precheck.ts` | `cases/warranty` | `cases/dialogs/precheck` | `1-tiep-nhan` |
+| 2. Kiểm tra sơ bộ | `precheck.ts` | `cases/warranty` | `cases/dialogs/precheck` | `2-ket-luan-bao-hanh` |
 | 3. Giao KTV | `assignment.ts` | `cases/warranty`, `cases/repair` | `dispatch/`, `cases/dialogs/assign` | `4-kho-sua-chua` |
-| 4. Chẩn đoán | `diagnosis.ts` | `cases/warranty` | `cases/dialogs/diagnosis` | `3-chan-doan-phuong-an` |
+| 4. Chẩn đoán | `diagnosis.ts` | `cases/warranty` | `cases/dialogs/diagnosis` | `2-…`, `3-chan-doan-phuong-an` |
 | 5. Kết luận, báo giá | `eligibility.ts`, `quote.ts` | `cases/warranty` | `cases/dialogs/eligibility`, `quote` | `2-ket-luan-bao-hanh` |
 | 6. Linh kiện, sửa chữa | `work-order.ts`, `warehouse.ts`, `inventory.ts`, `repair.ts`, `plan-change.ts` | `work-orders`, `inventory`, `cases/repair` | `inventory/`, `cases/dialogs/repair`, `plan-change` | `3-…`, `4-kho-sua-chua` |
 | 7. QC | `qc.ts` | `cases/quality` | `queues/`, `cases/dialogs/qc` | `5-qc-ban-giao` |

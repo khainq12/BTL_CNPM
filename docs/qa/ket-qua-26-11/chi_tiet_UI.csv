@@ -1,0 +1,75 @@
+﻿"id","tc","title","app","status","detail","image"
+"UI-01","Bổ sung","Đăng nhập sai mật khẩu","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-01.png"
+"UI-02","Bổ sung","Đăng nhập bỏ trống","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-02.png"
+"UI-03","Bổ sung","Tài khoản bị khóa","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-03.png"
+"UI-04","Bổ sung","Đăng nhập hợp lệ","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-04.png"
+"UI-05","TC-002","Serial chỉ có dấu cách","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-05.png"
+"UI-06","TC-002","Mô tả lỗi chỉ có dấu cách","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-06.png"
+"UI-07","TC-002","SĐT 9 chữ số","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-07.png"
+"UI-08","TC-002","Thiếu ảnh hiện trạng","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-08.png"
+"UI-09","TC-005","Serial trùng cùng chủ: cảnh báo","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-09.png"
+"UI-10","TC-005","Serial thuộc khách khác: chặn","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-10.png"
+"UI-11","TC-001, TC-006","Tạo phiếu hợp lệ có ảnh","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-11.png"
+"UI-12","TC-045","Tiếp nhận không được mở trang QC","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-12.png"
+"UI-13","TC-046","KTV không mở hồ sơ ngoài phân công","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-13.png"
+"UI-14","TC-029","QC tất cả tiêu chí đạt","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-14.png"
+"UI-15","TC-030","QC không đạt chuyển sửa lại","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-15.png"
+"UI-16","TC-030, TC-031","Chưa QC không có thao tác bàn giao","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-16.png"
+"UI-17","TC-033","Thiếu xác nhận bàn giao","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-17.png"
+"UI-18","TC-034","Bàn giao có xác nhận","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-18.png"
+"UI-19","TC-048","Portal tra cứu chỉ bằng serial","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-19.png"
+"UI-20","TC-046, TC-058","Portal mã đúng, số điện thoại sai","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-20.png"
+"UI-21","FR-13 (Hợp)","Portal tra cứu hợp lệ","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-21.png"
+"UI-22","UC-16 (Hợp)","Portal sai 6 lần hiện CAPTCHA","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-22.png"
+"UI-23","TC-014","Khách từ chối báo giá","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-23.png"
+"UI-24","BR-03 (Hợp)","OTP sai không được xác nhận báo giá","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-24.png"
+"UI-25","TC-037, TC-038","SLA tạm dừng rồi tiếp tục","portal","BLOCKED","locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for locator('tr').filter({ has: getByRole('button', { name: 'Tạm dừng', exact: true }) }).first().getByRole('button', { name: 'Tiếp tục', exact: true }) to be visible[22m
+ | Chưa đủ bằng chứng; kiểm tra dữ liệu/locator/môi trường.","UI-25.png"
+"UI-26","TC-039","SLA hiển thị ca quá hạn","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-26.png"
+"UI-27","FR-16 (Hợp)","Dashboard dữ liệu rỗng","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-27.png"
+"UI-28","TC-004, TC-009","Ca chưa xác minh serial đang chờ bổ sung","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-28.png"
+"UI-29","TC-007","Kiểm tra thiết bị còn hạn","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-29.png"
+"UI-30","TC-008, TC-011","Thiết bị hết hạn có chẩn đoán tác động bên ngoài","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-30.png"
+"UI-31","TC-010","Gửi yêu cầu bổ sung chứng từ","staff","BLOCKED","locator.fill: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel(/^Chi tiết cho khách (không bắt buộc)(?:\s*\*)?$/)[22m
+ | Chưa đủ bằng chứng; kiểm tra dữ liệu/locator/môi trường.","UI-31.png"
+"UI-32","TC-007, TC-012","Xem căn cứ, chính sách và người kết luận","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-32.png"
+"UI-33","TC-015","Ca chưa có phương án duyệt chưa có WO","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-33.png"
+"UI-34","TC-014","Từ chối báo giá ở Staff","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-34.png"
+"UI-35","TC-016","Đồng ý báo giá tạo WO","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-35.png"
+"UI-36","TC-017","WO có ba task theo thứ tự","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-36.png"
+"UI-37","TC-018","Chưa xong task: nút hoàn tất bị khóa","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-37.png"
+"UI-38","TC-019","Kho hết linh kiện, chưa cấp phát","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-38.png"
+"UI-39","TC-024","Phân công sửa chữa","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-39.png"
+"UI-40","TC-025, TC-026, TC-044","Đổi kỹ thuật viên vì nghỉ phép","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-40.png"
+"UI-41","TC-029, TC-032","QC lần hai trên ca đã sửa lại","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-41.png"
+"UI-42","TC-043","Lịch sử sau chuyển trạng thái","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-42.png"
+"UI-43","TC-055","Ghi nhận khiếu nại trên phiếu đã đóng","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-43.png"
+"UI-44","TC-056","Tiếp nhận không có thao tác mở lại phiếu đóng","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-44.png"
+"UI-45","TC-001, TC-006","Ảnh hiện trạng còn sau lưu và mở phiếu","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-45.png"
+"UI-46","TC-035","Phiếu mới có khu vực SLA","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-46.png"
+"UI-47","TC-022","Cấp linh kiện sau phân công: hiển thị số lượng (fixture)","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-47.png"
+"UI-48","TC-020","WO đã giữ linh kiện: kiểm tra số lượng (fixture)","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-48.png"
+"UI-49","TC-041","Lịch sử có thời điểm hiển thị","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-49.png"
+"UI-50","TC-004, TC-009","Tạo serial mới rồi kiểm tra quyền lợi","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-50.png"
+"UI-51","TC-020","Giữ linh kiện sau khi khách đồng ý","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-51.png"
+"UI-52","TC-022","Phân công rồi cấp phát SSD","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-52.png"
+"UI-53","TC-023","Hoàn tất sửa với linh kiện không dùng và trả kho","staff","BLOCKED","locator.check: Clicking the checkbox did not change its state
+Call log:
+[2m  - waiting for getByRole('tabpanel').getByRole('checkbox').nth(1)[22m
+[2m    - locator resolved to <button value=""on"" type=""button"" role=""checkbox"" aria-checked=""false"" data-slot=""checkbox"" data-state=""unchecked"" aria-label=""Thay keo tản nhiệt"" class=""peer size-4 shrink-0 rounded-lg border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary d…></button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+[2m    - click action done[22m
+[2m    - waiting for scheduled navigations to finish[22m
+[2m    - navigations have finished[22m
+ | Chưa đủ bằng chứng; kiểm tra dữ liệu/locator/môi trường.","UI-53.png"
+"UI-54","TC-013, TC-045","Tiếp nhận không có nút sửa kết luận","staff","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-54.png"
+"UI-55","TC-054","Portal không hiển thị số điện thoại mẫu trong chi tiết","portal","PASS","Đã quan sát đúng kỳ vọng của bài UI con.","UI-55.png"

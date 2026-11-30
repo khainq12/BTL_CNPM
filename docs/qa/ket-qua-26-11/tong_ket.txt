@@ -1,0 +1,138 @@
+WOMS QA FULL – 2026-11-26T11:09:30.592Z
+58 TC gốc: {"PASS":8,"FAIL":0,"PARTIAL":32,"BLOCKED":18,"NOT RUN":0}
+Bài UI con và bổ sung: {"PASS":52,"FAIL":0,"PARTIAL":0,"BLOCKED":3,"NOT RUN":0}
+PASS/FAIL chỉ có ý nghĩa trong phạm vi UI; FAIL cần review ảnh và script.
+[PARTIAL] TC-001 Tạo Case với đầy đủ thông tin hợp lệ | UI-11, UI-45 | Đã kiểm tạo/ảnh/trạng thái trên UI; chưa kiểm bản ghi Intake/ID ở DB thật.
+[PASS] TC-002 Bỏ trống trường bắt buộc khi tạo Case | UI-05, UI-06, UI-07, UI-08 | Validation trên form demo; không xác nhận DTO Backend.
+[BLOCKED] TC-003 Gửi lặp cùng một yêu cầu do mất kết nối hoặc bấm hai lần |  | Cần API hỗ trợ idempotency key và gửi lặp request; UI không đủ.
+[PARTIAL] TC-004 Nhập serial không hợp lệ/không tìm thấy | UI-50, UI-28 | Kiểm luồng serial chưa xác minh demo; cần nguồn xác thực thiết bị thật.
+[PASS] TC-005 Serial trùng với thiết bị đã có trong hệ thống | UI-09, UI-10 | Kiểm cảnh báo trùng cùng chủ và chặn khác chủ trên UI bản mới; quy tắc chuyển chủ vẫn cần nhóm xác nhận.
+[PARTIAL] TC-006 Đính kèm ảnh hiện trạng và chứng từ | UI-11, UI-45 | Ảnh UI; chưa kiểm file PDF và quyền truy cập Object Storage.
+[PARTIAL] TC-007 Thiết bị còn hạn và lỗi thuộc phạm vi bảo hành | UI-29, UI-32 | Kiểm còn hạn và quyết định mẫu; thiếu policy_version, evidence và DB.
+[PASS] TC-008 Thiết bị đã hết hạn bảo hành | UI-30 | Kiểm hết hạn và báo giá trên demo; không xác nhận API thật.
+[PARTIAL] TC-009 Serial không xác thực | UI-28, UI-50 | Ca mẫu và luồng xác minh mới; thiếu xác thực serial thực.
+[BLOCKED] TC-010 Thiếu chứng từ bảo hành | UI-31 | Gửi yêu cầu, trạng thái chờ, nội dung bổ sung trên demo.
+[PARTIAL] TC-011 Có dấu hiệu tác động bên ngoài | UI-30 | Có chẩn đoán tác động ngoài và kết luận có phí thủ công; thiếu ca còn hạn khác và phê duyệt ngoại lệ.
+[PARTIAL] TC-012 Lưu phiên bản chính sách và reason code của quyết định | UI-32 | Chỉ xem mã chính sách/quy tắc/lý do/người quyết định; thiếu version/evidence thực.
+[PARTIAL] TC-013 Sửa quyết định quyền lợi đã được duyệt | UI-54 | Chỉ kiểm UI của Staff; cần Manager sửa theo quyền và audit/API.
+[PARTIAL] TC-014 Khách hàng từ chối báo giá sửa có phí | UI-34, UI-23 | Kiểm từ chối trên hai demo riêng; chưa xác minh đồng bộ Portal→Staff.
+[PARTIAL] TC-015 Tạo Work Order khi chưa có quyết định đủ điều kiện/phương án được phép | UI-33 | UI không có lệnh khi chưa duyệt; chưa gọi API tạo WO trực tiếp.
+[PARTIAL] TC-016 Tạo Work Order sau khi phương án được duyệt | UI-35 | Tạo WO trên demo sau đồng ý; chưa kiểm FK và trạng thái WO trong DB.
+[PARTIAL] TC-017 Tạo nhiều Task cho một Work Order | UI-36 | Kiểm ba task/thứ tự của WO mẫu, chưa tạo nhiều task mới.
+[PASS] TC-018 Hoàn thành Work Order khi còn Task bắt buộc chưa xong | UI-37 | Kiểm chặn hoàn tất khi còn task trên UI.
+[PARTIAL] TC-019 Thiếu linh kiện cần thiết cho sửa chữa | UI-38 | Ca mẫu chờ linh kiện, chưa cấp; chưa xác nhận ETA và người phụ trách.
+[PARTIAL] TC-020 Đặt giữ linh kiện khi tồn khả dụng đủ | UI-48, UI-51 | Giữ/tồn khả dụng demo; chưa kiểm bản ghi Reservation ở DB.
+[BLOCKED] TC-021 Hai yêu cầu đồng thời cùng đặt linh kiện cuối cùng |  | Cần kiểm transaction đồng thời thực trên tồn kho chung.
+[PARTIAL] TC-022 Xuất linh kiện và tạo Stock Movement | UI-47, UI-52 | Cấp phát và lịch sử demo; chưa đối chiếu tồn thực và movement DB.
+[BLOCKED] TC-023 Hoàn trả linh kiện chưa sử dụng | UI-53 | Luồng trả kho demo; chưa đối chiếu tổng tồn và movement RETURN trong DB.
+[PARTIAL] TC-024 Phân công kỹ thuật viên cho Work Order/Task | UI-39 | Phân công trên UI; chưa xác minh đủ người giao và thời điểm.
+[PARTIAL] TC-025 Đổi kỹ thuật viên và giữ lịch sử phân công | UI-40 | Kiểm lý do, người cũ/mới, lịch sử UI; cần đối chiếu actor/time DB.
+[PARTIAL] TC-026 Kỹ thuật viên vắng mặt hoặc không thể nhận việc | UI-40 | Mô phỏng đổi người nghỉ phép; không có fixture lịch vắng mặt chính thức.
+[BLOCKED] TC-027 Hai quản lý đồng thời phân công cùng một Task |  | Cần hai phiên giao dịch backend cùng version và kiểm mất cập nhật.
+[BLOCKED] TC-028 Cập nhật kết luận chẩn đoán sau khi phát hiện sai |  | Chưa có luồng sửa kết luận chẩn đoán với version và audit được xác nhận.
+[PASS] TC-029 QC đạt với checklist hợp lệ | UI-14, UI-41 | Kiểm checklist và kết quả QC trên demo; không chứng minh backend validate.
+[PARTIAL] TC-030 QC không đạt | UI-15, UI-16 | Kiểm QC fail và chặn bàn giao trên fixture khác; cần xác minh trên cùng phiếu và DB.
+[PASS] TC-031 Thử bàn giao khi QC chưa đạt | UI-16 | UI không cho bàn giao khi ca chưa QC đạt.
+[PARTIAL] TC-032 Sửa lại sau QC fail và thực hiện QC lần hai | UI-41 | QC lần 2 trên fixture có lần 1 fail; chưa chạy toàn bộ rework từ đầu.
+[PASS] TC-033 Đóng Case khi chưa có biên nhận bàn giao | UI-17 | Kiểm chặn xác nhận thiếu đối chiếu bàn giao trên demo.
+[PARTIAL] TC-034 Bàn giao thiết bị có xác nhận | UI-18 | Kiểm bàn giao/hoàn tất demo; chưa kiểm lưu receipt và timestamp DB.
+[PARTIAL] TC-035 Khởi tạo SLA khi CaseCreated | UI-46 | Chỉ kiểm khu SLA trên phiếu mới; chưa kiểm CaseCreated/worker/instance thực.
+[BLOCKED] TC-036 Tính SLA 16 giờ làm việc theo lịch minh họa |  | Cần chạy engine với lịch giả định T2–T6 có nghỉ trưa đúng test gốc, không dùng lịch UI hiện hành.
+[BLOCKED] TC-037 Tạm dừng SLA khi có lý do hợp lệ | UI-25 | Kiểm nút pause/resume trên demo; chưa đối chiếu elapsed/deadline theo policy.
+[BLOCKED] TC-038 Tiếp tục SLA sau khi hết điều kiện pause | UI-25 | Kiểm UI resume; chưa đối chiếu tổng pause và deadline.
+[PARTIAL] TC-039 Phát cảnh báo khi sắp quá hạn hoặc quá hạn | UI-26 | Hiển thị ca quá hạn; chưa chạy worker và kiểm chống trùng thông báo.
+[BLOCKED] TC-040 Tính SLA qua cuối tuần/ngày nghỉ |  | Cần fixture lịch cuối tuần/ngày nghỉ và thời điểm kiểm soát; lịch giả định khác lịch SRS.
+[PARTIAL] TC-041 Lưu UTC và hiển thị giờ địa phương | UI-49 | Kiểm datetime trên UI; chưa xác nhận API, UTC và chuyển múi giờ.
+[BLOCKED] TC-042 Thay đổi priority khi SLA đang chạy |  | Chưa có rule đã chốt và luồng đổi priority/SLA đủ điều kiện.
+[PARTIAL] TC-043 Ghi Audit Log khi thay đổi trạng thái Case | UI-42 | Lịch sử chuyển trạng thái demo; chưa kiểm bảng Audit Log đầy đủ.
+[PARTIAL] TC-044 Ghi lý do cho thao tác nhạy cảm | UI-40 | Lý do đổi người trong lịch sử; chưa kiểm Audit Log của thao tác nhạy cảm theo TC gốc.
+[PARTIAL] TC-045 Staff thường thử sửa quyết định chỉ Manager được phép sửa | UI-54, UI-12 | Chỉ kiểm phân quyền UI; cần HTTP 403 khi gọi API sửa decision.
+[PARTIAL] TC-046 Người dùng truy cập Case không thuộc phạm vi được phép | UI-13, UI-20 | Kiểm chặn UI Staff và tra cứu sai SĐT; cần quyền theo Case ở Backend.
+[BLOCKED] TC-047 Khách hàng xem ghi chú nội bộ |  | Cần fixture có internal note biết trước và đối chiếu dữ liệu thực; UI không đủ căn cứ.
+[PASS] TC-048 Dùng serial đơn lẻ để tra cứu thông tin khách hàng | UI-19 | Kiểm tra cứu chỉ bằng serial trên Portal demo; không kiểm API trực tiếp.
+[BLOCKED] TC-049 Hai người đồng thời chuyển trạng thái một Case |  | Cần request đồng thời + version/locking và DB chung.
+[BLOCKED] TC-050 Hai giao dịch đồng thời cập nhật tồn kho |  | Cần giao dịch xuất kho đồng thời thật.
+[BLOCKED] TC-051 Case và Outbox event phải nhất quán khi tạo Case |  | Cần DB thật và fault injection vào transaction Case + Outbox.
+[BLOCKED] TC-052 Event Handler xử lý lại một event đã xử lý |  | Cần worker/event thật để gửi trùng event_id.
+[BLOCKED] TC-053 Người không có quyền truy cập ảnh/chứng từ |  | Cần MinIO/Object Storage, URL và quyền truy cập thật.
+[PARTIAL] TC-054 Kiểm tra dữ liệu cá nhân tối thiểu trong Portal và log | UI-55 | Kiểm một trường dữ liệu hiển thị; chưa xem API response/log và toàn bộ dữ liệu cá nhân.
+[PARTIAL] TC-055 Thiết bị tái phát lỗi hoặc có khiếu nại | UI-43 | Kiểm tạo khiếu nại trên phiếu cũ; chưa kiểm tạo ca mới và liên kết ca tái phát.
+[PARTIAL] TC-056 Thử mở lại Case đã CLOSED | UI-44 | Staff không có nút reopen; quyền Manager và workflow reopen chưa chốt.
+[BLOCKED] TC-057 Đối chiếu Rework Rate trên dữ liệu mẫu |  | Dashboard hiện không có KPI Rework Rate theo mẫu 10 WO/2 rework, cần định nghĩa và dữ liệu báo cáo.
+[PARTIAL] TC-058 Khách hàng chỉ xem các Case của chính mình | UI-20 | Kiểm sai mã/SĐT ở Portal demo; cần xác thực danh sách và quyền sở hữu Case ở API thật.
+
+CHI TIET UI
+[PASS] UI-01 Đăng nhập sai mật khẩu | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-02 Đăng nhập bỏ trống | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-03 Tài khoản bị khóa | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-04 Đăng nhập hợp lệ | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-05 Serial chỉ có dấu cách | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-06 Mô tả lỗi chỉ có dấu cách | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-07 SĐT 9 chữ số | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-08 Thiếu ảnh hiện trạng | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-09 Serial trùng cùng chủ: cảnh báo | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-10 Serial thuộc khách khác: chặn | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-11 Tạo phiếu hợp lệ có ảnh | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-12 Tiếp nhận không được mở trang QC | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-13 KTV không mở hồ sơ ngoài phân công | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-14 QC tất cả tiêu chí đạt | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-15 QC không đạt chuyển sửa lại | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-16 Chưa QC không có thao tác bàn giao | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-17 Thiếu xác nhận bàn giao | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-18 Bàn giao có xác nhận | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-19 Portal tra cứu chỉ bằng serial | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-20 Portal mã đúng, số điện thoại sai | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-21 Portal tra cứu hợp lệ | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-22 Portal sai 6 lần hiện CAPTCHA | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-23 Khách từ chối báo giá | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-24 OTP sai không được xác nhận báo giá | Đã quan sát đúng kỳ vọng của bài UI con.
+[BLOCKED] UI-25 SLA tạm dừng rồi tiếp tục | locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for locator('tr').filter({ has: getByRole('button', { name: 'Tạm dừng', exact: true }) }).first().getByRole('button', { name: 'Tiếp tục', exact: true }) to be visible[22m
+ | Chưa đủ bằng chứng; kiểm tra dữ liệu/locator/môi trường.
+[PASS] UI-26 SLA hiển thị ca quá hạn | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-27 Dashboard dữ liệu rỗng | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-28 Ca chưa xác minh serial đang chờ bổ sung | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-29 Kiểm tra thiết bị còn hạn | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-30 Thiết bị hết hạn có chẩn đoán tác động bên ngoài | Đã quan sát đúng kỳ vọng của bài UI con.
+[BLOCKED] UI-31 Gửi yêu cầu bổ sung chứng từ | locator.fill: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel(/^Chi tiết cho khách (không bắt buộc)(?:\s*\*)?$/)[22m
+ | Chưa đủ bằng chứng; kiểm tra dữ liệu/locator/môi trường.
+[PASS] UI-32 Xem căn cứ, chính sách và người kết luận | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-33 Ca chưa có phương án duyệt chưa có WO | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-34 Từ chối báo giá ở Staff | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-35 Đồng ý báo giá tạo WO | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-36 WO có ba task theo thứ tự | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-37 Chưa xong task: nút hoàn tất bị khóa | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-38 Kho hết linh kiện, chưa cấp phát | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-39 Phân công sửa chữa | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-40 Đổi kỹ thuật viên vì nghỉ phép | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-41 QC lần hai trên ca đã sửa lại | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-42 Lịch sử sau chuyển trạng thái | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-43 Ghi nhận khiếu nại trên phiếu đã đóng | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-44 Tiếp nhận không có thao tác mở lại phiếu đóng | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-45 Ảnh hiện trạng còn sau lưu và mở phiếu | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-46 Phiếu mới có khu vực SLA | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-47 Cấp linh kiện sau phân công: hiển thị số lượng (fixture) | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-48 WO đã giữ linh kiện: kiểm tra số lượng (fixture) | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-49 Lịch sử có thời điểm hiển thị | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-50 Tạo serial mới rồi kiểm tra quyền lợi | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-51 Giữ linh kiện sau khi khách đồng ý | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-52 Phân công rồi cấp phát SSD | Đã quan sát đúng kỳ vọng của bài UI con.
+[BLOCKED] UI-53 Hoàn tất sửa với linh kiện không dùng và trả kho | locator.check: Clicking the checkbox did not change its state
+Call log:
+[2m  - waiting for getByRole('tabpanel').getByRole('checkbox').nth(1)[22m
+[2m    - locator resolved to <button value="on" type="button" role="checkbox" aria-checked="false" data-slot="checkbox" data-state="unchecked" aria-label="Thay keo tản nhiệt" class="peer size-4 shrink-0 rounded-lg border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary d…></button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+[2m    - click action done[22m
+[2m    - waiting for scheduled navigations to finish[22m
+[2m    - navigations have finished[22m
+ | Chưa đủ bằng chứng; kiểm tra dữ liệu/locator/môi trường.
+[PASS] UI-54 Tiếp nhận không có nút sửa kết luận | Đã quan sát đúng kỳ vọng của bài UI con.
+[PASS] UI-55 Portal không hiển thị số điện thoại mẫu trong chi tiết | Đã quan sát đúng kỳ vọng của bài UI con.

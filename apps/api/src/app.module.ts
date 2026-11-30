@@ -5,15 +5,22 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { AuthGuard } from './common/auth'
 import { AllExceptionsFilter } from './common/errors'
 import { CONFIG, loadConfig, type AppConfig } from './config'
-import { AdminController } from './modules/admin.controller'
-import { AuthController } from './modules/auth.controller'
-import { CasesController, WorkspaceController } from './modules/cases.controller'
-import { HealthController } from './modules/health.controller'
-import { ApprovalsController, ComplaintsController, InventoryController, WorkOrdersController } from './modules/operations.controller'
-import { PublicController } from './modules/public.controller'
-import { OutboxWorker } from './outbox/outbox.worker'
-import { PrismaService } from './prisma.service'
-import { StateStore } from './store/state-store'
+import { AdminController } from './modules/admin/admin.controller'
+import { AuthController } from './modules/auth/auth.controller'
+import { CasesController } from './modules/cases/cases.controller'
+import { CaseQualityController } from './modules/cases/quality.controller'
+import { CaseRepairController } from './modules/cases/repair.controller'
+import { CaseWarrantyController } from './modules/cases/warranty.controller'
+import { WorkspaceController } from './modules/workspace/workspace.controller'
+import { HealthController } from './modules/health/health.controller'
+import { ApprovalsController } from './modules/approvals/approvals.controller'
+import { ComplaintsController } from './modules/complaints/complaints.controller'
+import { InventoryController } from './modules/inventory/inventory.controller'
+import { WorkOrdersController } from './modules/work-orders/work-orders.controller'
+import { PublicController } from './modules/public/public.controller'
+import { OutboxWorker } from './jobs/outbox.worker'
+import { PrismaService } from './database/prisma.service'
+import { StateStore } from './database/state-store'
 
 const config = loadConfig()
 
@@ -31,6 +38,9 @@ const config = loadConfig()
     AuthController,
     WorkspaceController,
     CasesController,
+    CaseWarrantyController,
+    CaseRepairController,
+    CaseQualityController,
     WorkOrdersController,
     InventoryController,
     ApprovalsController,

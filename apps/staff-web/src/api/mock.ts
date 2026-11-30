@@ -1,7 +1,7 @@
 import * as C from '@/domain/commands'
-import type { Db } from '@/domain/db'
-import { DEMO_PASSWORD } from '@/domain/seed'
-import type { User } from '@/domain/types'
+import type { Db } from '@/domain/data/db'
+import { DEMO_PASSWORD } from '@/domain/data/seed'
+import type { User } from '@/domain/model/types'
 import { loadDb, saveDb } from '@/mock/db'
 
 // Bản chạy thử không cần backend: chạy đúng các lệnh nghiệp vụ dùng chung (@woms/domain) trên dữ liệu trong localStorage.

@@ -4,7 +4,7 @@ import { ArrowRight, FileText, Laptop, Moon, Sun } from 'lucide-react'
 import { useSearch } from '@/context/search-provider'
 import { useTheme } from '@/context/theme-provider'
 import { useDb, useMe } from '@/api/hooks'
-import { canSee } from '@/domain/roles'
+import { canSee } from '@/domain/model/roles'
 import {
   CommandDialog,
   CommandEmpty,

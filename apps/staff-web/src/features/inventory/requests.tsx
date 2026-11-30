@@ -1,5 +1,5 @@
 import { useDb } from '@/api/hooks'
-import { woNeedsWarehouse } from '@/domain/parts'
+import { woNeedsWarehouse } from '@/domain/rules/parts'
 import { CaseLink, Empty, Guard, PageShell, Section, SlaBadge, StatusBadge, useName } from '@/components/woms'
 import { WoParts } from './wo-parts'
 

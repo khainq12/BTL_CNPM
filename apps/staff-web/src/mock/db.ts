@@ -1,5 +1,5 @@
-import { createSeedDb, type Db } from '@/domain/db'
-import { setHolidays } from '@/domain/sla'
+import { createSeedDb, type Db } from '@/domain/data/db'
+import { setHolidays } from '@/domain/rules/sla'
 
 // "Backend giả" lưu trong localStorage để dữ liệu còn sau khi tải lại trang và dùng chung giữa các tab
 // (mở 2 tab với 2 tài khoản để thử xung đột phiên bản EX-14). Khi đặt VITE_API_URL, giao diện dùng backend thật.

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAction, useMe } from '@/api/hooks'
 import * as api from '@/api/service'
-import { ROLE_LABEL } from '@/domain/roles'
+import { ROLE_LABEL } from '@/domain/model/roles'
 import { PasswordInput } from '@/components/password-input'
 import { Field, SubmitButton } from '@/components/form-kit'
 import { InfoList, PageShell, Section } from '@/components/woms'

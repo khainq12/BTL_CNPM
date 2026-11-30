@@ -130,3 +130,6 @@ export const S = {
   }),
   publicQuote: z.object({ code: req(40), phone: req(20), otp: req(10), accepted: z.boolean() }),
 }
+
+// Kiểu của thân yêu cầu, suy ra từ schema.
+export type B<K extends keyof typeof S> = z.infer<(typeof S)[K]>

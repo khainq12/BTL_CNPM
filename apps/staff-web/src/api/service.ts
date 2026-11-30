@@ -50,6 +50,6 @@ export const {
   fetchWorkspace,
 } = impl
 
-export { ApiError } from '@/domain/errors'
+export { ApiError } from '@/domain/model/errors'
 export { nameOf, serialOwnedMessage } from '@/domain/commands'
 export type { IntakeInput, PlanChangeInput, QuoteInput } from '@/domain/commands'

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useDb } from '@/api/hooks'
-import { DEVICE_KIND_LABEL } from '@/domain/rules'
+import { DEVICE_KIND_LABEL } from '@/domain/model/catalog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Empty, Guard, InfoList, PageShell, Section } from '@/components/woms'
 import { CaseTable } from '@/features/cases/list'

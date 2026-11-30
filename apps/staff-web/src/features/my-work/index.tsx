@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useDb, useMe } from '@/api/hooks'
-import { SLA_RANK, slaInfo } from '@/domain/sla'
-import type { WarrantyCase } from '@/domain/types'
+import { SLA_RANK, slaInfo } from '@/domain/rules/sla'
+import type { WarrantyCase } from '@/domain/model/types'
 import { Button } from '@/components/ui/button'
 import { Empty, Guard, PageShell, Pill, SlaBadge, StatusBadge } from '@/components/woms'
 

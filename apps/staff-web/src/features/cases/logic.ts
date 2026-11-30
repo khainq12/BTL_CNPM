@@ -1,11 +1,11 @@
-import { PARAMS } from '@/domain/params'
-import type { User, WarrantyCase, WorkOrder } from '@/domain/types'
-import type { Db } from '@/domain/db'
-import { woNeedsWarehouse } from '@/domain/parts'
-import { openChange } from '@/domain/plan-change'
+import { PARAMS } from '@/domain/model/params'
+import type { User, WarrantyCase, WorkOrder } from '@/domain/model/types'
+import type { Db } from '@/domain/data/db'
+import { woNeedsWarehouse } from '@/domain/rules/parts'
+import { openChange } from '@/domain/rules/plan-change'
 
 // Quyền xem phiếu và thông tin khách dùng chung với backend (@woms/domain/access).
-export { canSeeCustomer, canViewCase } from '@/domain/access'
+export { canSeeCustomer, canViewCase } from '@/domain/views/access'
 
 export type ActionKey =
   | 'acceptOnline'

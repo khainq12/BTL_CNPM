@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import useDialogState from '@/hooks/use-dialog-state'
 import { useMe } from '@/api/hooks'
-import { initials } from '@/domain/format'
-import { ROLE_LABEL } from '@/domain/roles'
+import { initials } from '@/domain/model/format'
+import { ROLE_LABEL } from '@/domain/model/roles'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {

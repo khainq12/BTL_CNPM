@@ -1,6 +1,6 @@
 import { useLayout } from '@/context/layout-provider'
 import { useMe } from '@/api/hooks'
-import { canSee } from '@/domain/roles'
+import { canSee } from '@/domain/model/roles'
 import {
   Sidebar,
   SidebarContent,

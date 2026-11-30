@@ -3,8 +3,8 @@ import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
 import { ApiError, type Role, type User } from '@woms/domain'
 import type { Request } from 'express'
-import { PrismaService } from '../prisma.service'
-import { userFromRow } from '../store/mappers'
+import { PrismaService } from '../database/prisma.service'
+import { userFromRow } from '../database/mappers'
 
 // Xác thực JWT + phân quyền theo vai trò (RBAC, ma trận 5.3). Mặc định mọi endpoint cần đăng nhập; @Public() để mở.
 export const IS_PUBLIC = 'woms:public'

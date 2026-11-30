@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useDb, useMe } from '@/api/hooks'
-import { fmtMinutes } from '@/domain/format'
-import { PARAMS } from '@/domain/params'
-import type { WarrantyCase } from '@/domain/types'
+import { fmtMinutes } from '@/domain/model/format'
+import { PARAMS } from '@/domain/model/params'
+import type { WarrantyCase } from '@/domain/model/types'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { CaseLink, Empty, Guard, PageShell, Pill, Section, SlaBadge, StatusBadge, UserAvatar, useName } from '@/components/woms'
 import { cn } from '@/lib/utils'
-import { ActionDialog } from '@/features/cases/actions'
+import { ActionDialog } from '@/features/cases/dialogs'
 import { techLoad } from '@/features/cases/logic'
 
 // S-42 Bảng điều phối (UC-10): giao chẩn đoán, phân công sửa, theo dõi tải kỹ thuật viên.

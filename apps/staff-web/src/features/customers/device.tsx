@@ -1,6 +1,6 @@
 import { useDb, useMe } from '@/api/hooks'
-import { fmtDate } from '@/domain/format'
-import { CAUSE_LABEL, DEVICE_KIND_LABEL } from '@/domain/rules'
+import { fmtDate } from '@/domain/model/format'
+import { CAUSE_LABEL, DEVICE_KIND_LABEL } from '@/domain/model/catalog'
 import { Empty, Guard, InfoList, PageShell, Section } from '@/components/woms'
 import { CaseTable } from '@/features/cases/list'
 import { canSeeCustomer } from '@/features/cases/logic'

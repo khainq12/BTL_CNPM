@@ -1,7 +1,7 @@
 import type * as C from '@/domain/commands'
-import type { Db } from '@/domain/db'
-import { ApiError, type ApiErrorStatus } from '@/domain/errors'
-import type { User } from '@/domain/types'
+import type { Db } from '@/domain/data/db'
+import { ApiError, type ApiErrorStatus } from '@/domain/model/errors'
+import type { User } from '@/domain/model/types'
 import { API_URL } from './mode'
 import { getToken, setToken } from './token'
 

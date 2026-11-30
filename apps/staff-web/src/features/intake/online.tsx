@@ -1,5 +1,5 @@
 import { useDb } from '@/api/hooks'
-import { fmtDateTime } from '@/domain/format'
+import { fmtDateTime } from '@/domain/model/format'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { CaseLink, Empty, Guard, PageShell } from '@/components/woms'
 

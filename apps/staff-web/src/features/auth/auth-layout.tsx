@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { STAGES } from '@/domain/statuses'
+import { STAGES } from '@/domain/model/statuses'
 import { BrandMark } from '@/components/brand-mark'
 import { ThemeSwitch } from '@/components/theme-switch'
 

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { PARAMS } from '@/domain/params'
-import type { User } from '@/domain/types'
+import { PARAMS } from '@/domain/model/params'
+import type { User } from '@/domain/model/types'
 import { isHttp } from '@/api/mode'
 import { setToken } from '@/api/token'
 import { loadDb } from '@/mock/db'

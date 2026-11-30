@@ -1,5 +1,5 @@
 import { useDb, useMe } from '@/api/hooks'
-import { woNeedsWarehouse } from '@/domain/parts'
+import { woNeedsWarehouse } from '@/domain/rules/parts'
 
 // Số đếm trên menu: việc đang chờ vai trò hiện tại.
 export function useNavCounts(): Record<string, number> {

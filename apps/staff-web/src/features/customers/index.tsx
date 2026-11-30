@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useDb } from '@/api/hooks'
-import { OPEN_STATUSES } from '@/domain/statuses'
+import { OPEN_STATUSES } from '@/domain/model/statuses'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Empty, Guard, PageShell } from '@/components/woms'

@@ -22,7 +22,7 @@ import {
   Workflow,
   Wrench,
 } from 'lucide-react'
-import type { PageKey } from '@/domain/roles'
+import type { PageKey } from '@/domain/model/roles'
 
 export type NavDef = { title: string; url: string; icon: React.ElementType; page: PageKey; badgeKey?: string }
 

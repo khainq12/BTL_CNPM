@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { createSeedDb, DEMO_PASSWORD, emptyDb } from '@woms/domain'
 import bcrypt from 'bcryptjs'
-import { StateStore } from './store/state-store'
+import { StateStore } from './database/state-store'
 
 // Nạp dữ liệu mẫu (cùng bộ với bản chạy thử của frontend). Dùng cho môi trường dev/test/demo, KHÔNG chạy ở production.
 //   node dist/seed.js          xóa dữ liệu nghiệp vụ rồi nạp lại

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useDb } from '@/api/hooks'
-import { dashboard } from '@/domain/dashboard'
-import { PARAMS } from '@/domain/params'
+import { dashboard } from '@/domain/views/dashboard'
+import { PARAMS } from '@/domain/model/params'
 import { Guard, PageShell } from '@/components/woms'
 
 // Bảng điều hành của quản lý (Dashboard cơ bản TV7-10..12). Chỉ số tính bằng cùng hàm @woms/domain/dashboard

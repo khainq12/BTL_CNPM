@@ -89,4 +89,4 @@ sequenceDiagram
 | 6 | TC-004, 013, 042, 053 chưa có chức năng tương ứng trong tài liệu hợp nhất (xem docs/TESTING.md) | TV2, TV9 |
 | 7 | Dùng backend nào làm bản chính: `apps/api` (đang chạy) hay `reference/tv4-dat-backend` | TV1, TV4 |
 | 8 | Bước IN_REPAIR → RETURN_PENDING (khách từ chối phương án mới) chưa có dòng trong bảng 6.2. Căn cứ để giữ: BR-09, C14, AT-06 và câu mở đầu mục 6.2. Có test. Đề nghị bổ sung dòng vào bảng | TV2, TV5 |
-| 9 | Còn thiếu so với tài liệu: StRS-04 (cổng khách chưa hiện linh kiện đã thay và hạn bảo hành sau sửa), PARAM-18/04 (nhắc báo giá, báo CSKH sau 5 ngày), BR-25 (trạng thái và kết quả xử lý cảnh báo), PARAM-15 (cảnh báo chờ linh kiện). Bản của Tường Anh có phần tính cho các mục này | TV7, TV4 |
+| 9 | Còn thiếu so với tài liệu: StRS-04 (cổng khách chưa hiện linh kiện đã thay và hạn bảo hành sau sửa), PARAM-18/04 (nhắc báo giá, báo CSKH sau 5 ngày), BR-25 (trạng thái và kết quả xử lý cảnh báo), PARAM-15 (chờ linh kiện quá 3 ngày mới hiện ở hộp việc, chưa gửi thông báo). Bản của Tường Anh có phần tính cho các mục này | TV7, TV4 |

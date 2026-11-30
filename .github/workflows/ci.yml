@@ -165,6 +165,12 @@ jobs:
           pattern: junit-*
           path: reports
           merge-multiple: true
+      # junit-e2e chỉ có một file nên upload-artifact bỏ thư mục junit/, phải tải riêng vào đúng chỗ.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true # E2E không chạy thì vẫn ra báo cáo, bước sau báo thiếu tầng
+        with:
+          name: junit-e2e
+          path: reports/junit
       - name: Tổng hợp (ghi vào Summary của lần chạy)
         run: node scripts/test-report.mjs --strict
       - uses: actions/upload-artifact@v4
